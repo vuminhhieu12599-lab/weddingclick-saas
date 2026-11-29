@@ -8,6 +8,7 @@ import { createPublicSocialShareCoverGateway } from "../../../lib/server/public-
 import type { SignedSocialShareCover } from "../../../lib/server/public-invitation/public-social-share-types";
 import type { PublicInvitationView } from "../../../lib/server/public-invitation/public-invitation-types";
 import { loadPublicInvitationByRoute } from "../../../lib/server/public-invitation/resolve-public-invitation-route";
+import { SHOWROOM_SITE_URL } from "../../../lib/showroom/showroom-site-url";
 import { PublicInvitationRenderer } from "./public-invitation-renderer";
 
 /**
@@ -49,11 +50,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   let cover: SignedSocialShareCover | null = null;
   try {
-    cover = await createPublicSocialShareCoverGateway().getSignedSocialShareCover(publicSlug);
+    const signed = await createPublicSocialShareCoverGateway().getSignedSocialShareCover(publicSlug);
+    // og:image points at our permanent /og-image route, never at the 1-hour
+    // signed Storage URL: Facebook/Messenger fetch late and cache for weeks.
+    cover = signed === null ? null : { ...signed, url: publicSocialImageUrl(publicSlug) };
   } catch {
     console.error("[PublicInvitationPage] Failed to resolve social share cover");
   }
   return buildPublicInvitationMetadata(view.viewModel, cover);
+}
+
+function publicSocialImageUrl(publicSlug: string): string {
+  return new URL(`/i/${encodeURIComponent(publicSlug)}/og-image`, SHOWROOM_SITE_URL).toString();
 }
 
 function PublicInvitationUnavailable() {

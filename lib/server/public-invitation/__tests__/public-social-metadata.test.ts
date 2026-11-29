@@ -185,7 +185,8 @@ describe("containment (G, J, K, M, N)", () => {
 
   it("repository → wiring → page only; repository does only the 0041 RPC + one createSignedUrl", () => {
     expect(importersOf("public-social-share-repository")).toEqual([WIRING]);
-    expect(importersOf("public-social-share-supabase")).toEqual([PAGE]);
+    // The page builds og:image; the og-image route serves the same cover from a stable URL.
+    expect([...importersOf("public-social-share-supabase")].sort()).toEqual(["app/i/[slug]/og-image/route.ts", PAGE].sort());
     const repo = strip(read(REPOSITORY));
     expect([...repo.matchAll(/\.rpc\(\s*["']([a-z_]+)["']/g)].map((m) => m[1])).toEqual(["get_public_social_share_cover"]);
     expect(repo).not.toMatch(/\.from\(["']|createSignedUrls|\.list\(|\.upload\(|\.remove\(|\.move\(|\.copy\(|console\./);
