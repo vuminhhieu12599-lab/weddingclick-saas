@@ -1,3 +1,5 @@
+import sharp from "sharp";
+
 import { createPublicInvitationPageDependencies } from "../../../../lib/server/public-invitation/public-invitation-supabase";
 import { createPublicSocialShareCoverGateway } from "../../../../lib/server/public-invitation/public-social-share-supabase";
 import { loadPublicInvitationByRoute } from "../../../../lib/server/public-invitation/resolve-public-invitation-route";
@@ -56,7 +58,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
 /** WebP/AVIF/HEIC → JPEG at the same size (og:image:width/height stay true). `sharp` ships with Next on Vercel. */
 async function toJpeg(source: Buffer): Promise<{ body: Buffer; type: string } | null> {
   try {
-    const { default: sharp } = await import("sharp");
     const body = await sharp(source).jpeg({ quality: 85 }).toBuffer();
     return { body, type: "image/jpeg" };
   } catch {
