@@ -20,12 +20,21 @@ import type { CeremonyTitle, CoupleSide } from "./wedding-domain-types";
  *
  * The visible title is the rite-derived business title; `event.title` itself
  * is never changed and stays available to other surfaces.
+ *
+ * Owner ruling 2026-11-30 (separate reception): when a side also has a
+ * RECEPTION event, that side's card shows the reception (its date, time and
+ * venue) instead of the rite, under the same rite-derived title ("Tiệc mừng
+ * lễ thành hôn / vu quy" in templates that prefix it). `kind` says which one
+ * the card carries. The canonical ceremony (hero date, calendar, countdown,
+ * lunar line) is never affected: it is selected from the rite only.
  */
 export interface CeremonyCardSelection {
   side: CoupleSide;
   /** Rite-derived presentation title (RF3), never the event's own title. */
   title: CeremonyTitle;
   event: SnapshotEvent;
+  /** RECEPTION when the side has its own reception event, otherwise the rite itself. */
+  kind: "CEREMONY" | "RECEPTION";
 }
 
 /** Presentation order of the two couple sides: GROOM always before BRIDE. */
@@ -38,10 +47,16 @@ export function selectCeremonyCards(snapshot: Pick<SnapshotPayloadV1, "variant" 
   for (const side of CEREMONY_CARD_SIDE_ORDER) {
     if (!operationalSides.includes(side)) continue;
     const { ceremonyOccasion, ceremonyTitle } = WEDDING_VARIANT_RULES[side];
-    const [first] = snapshot.events
-      .filter((event) => event.side === side && event.occasionType === ceremonyOccasion)
-      .sort(compareEventsForDisplay);
-    if (first !== undefined) cards.push({ side, title: ceremonyTitle, event: first });
+    const onSide = (occasion: string) =>
+      snapshot.events.filter((event) => event.side === side && event.occasionType === occasion).sort(compareEventsForDisplay);
+    const [rite] = onSide(ceremonyOccasion);
+    if (rite === undefined) continue;
+    const [reception] = onSide("RECEPTION");
+    cards.push(
+      reception === undefined
+        ? { side, title: ceremonyTitle, event: rite, kind: "CEREMONY" }
+        : { side, title: ceremonyTitle, event: reception, kind: "RECEPTION" },
+    );
   }
 
   return cards;

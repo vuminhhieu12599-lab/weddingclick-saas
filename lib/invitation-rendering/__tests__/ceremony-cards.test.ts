@@ -33,7 +33,6 @@ const groomThanhHon = ev({ id: "g-thanhhon", side: "GROOM", occasionType: "THANH
 // Earlier date AND a better sort_order than the groom ceremony.
 const brideVuQuy = ev({ id: "b-vuquy", side: "BRIDE", occasionType: "VU_QUY", startsAt: "2026-10-17T02:00:00.000Z", sortOrder: 0 });
 const extras = [
-  ev({ id: "b-reception", side: "BRIDE", occasionType: "RECEPTION", sortOrder: 0 }),
   ev({ id: "c-reception", side: "COMMON", occasionType: "RECEPTION", sortOrder: 0 }),
   ev({ id: "c-thanhhon", side: "COMMON", occasionType: "THANH_HON", sortOrder: 0 }),
   ev({ id: "c-custom", side: "COMMON", occasionType: "CUSTOM", sortOrder: 0 }),
@@ -92,6 +91,19 @@ describe("selectCeremonyCards", () => {
       ev({ id: "g-a", side: "GROOM", occasionType: "THANH_HON", sortOrder: 1 }),
     ];
     expect(cards("GROOM", byId)[0]?.[2]).toBe("g-a");
+  });
+
+  it("J: a side's own RECEPTION replaces its rite on the card (same title); COMMON receptions never do; no rite → no card", () => {
+    const groomReception = ev({ id: "g-reception", side: "GROOM", occasionType: "RECEPTION", startsAt: "2026-10-17T09:00:00.000Z" });
+    const brideReception = ev({ id: "b-reception", side: "BRIDE", occasionType: "RECEPTION", startsAt: "2026-10-16T09:00:00.000Z" });
+    const events = [brideVuQuy, groomThanhHon, ...extras, groomReception, brideReception];
+    expect(cards("COMMON", events)).toEqual([
+      ["GROOM", "Lễ Thành Hôn", "g-reception"],
+      ["BRIDE", "Lễ Vu Quy", "b-reception"],
+    ]);
+    expect(selectCeremonyCards({ variant: "GROOM", events }).map((card) => card.kind)).toEqual(["RECEPTION"]);
+    expect(selectCeremonyCards({ variant: "GROOM", events: [groomThanhHon, ...extras] }).map((card) => card.kind)).toEqual(["CEREMONY"]);
+    expect(cards("GROOM", [groomReception])).toEqual([]);
   });
 
   it("H/I: the card title is rite-derived and the event keeps its own canonical title", () => {
