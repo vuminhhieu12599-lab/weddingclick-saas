@@ -9,8 +9,8 @@
   --d-gold: #a9864f;
   --d-burgundy: #74202f;
   --d-burgundy-deep: #4f1420;
-  --d-display: var(--sr-font-display), "Cormorant Garamond", Georgia, serif;
-  --d-sans: var(--sr-font-sans), "Inter", system-ui, sans-serif;
+  --d-display: var(--sr-font-display), "Prata", Georgia, serif;
+  --d-sans: var(--sr-font-sans), "Be Vietnam Pro", system-ui, sans-serif;
 
   min-height: 100svh;
   background: var(--d-ivory);
@@ -88,6 +88,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--d-display);
+  font-synthesis: none;
   font-size: 20px;
   font-weight: 600;
 }
@@ -181,6 +182,7 @@
   margin: 10px auto 0;
   max-width: 560px;
   font-family: var(--d-display);
+  font-synthesis: none;
   font-size: clamp(30px, 7vw, 42px);
   font-weight: 500;
   line-height: 1.12;
@@ -321,6 +323,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--d-display);
+  font-synthesis: none;
   font-size: 18px;
   font-weight: 600;
 }

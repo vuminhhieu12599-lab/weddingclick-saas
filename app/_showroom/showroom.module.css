@@ -24,10 +24,11 @@
   --sr-shadow-soft: 0 12px 32px -18px rgba(62, 36, 22, 0.3);
   --sr-gutter: 20px;
   --sr-max: 1200px;
-  --sr-display: var(--sr-font-display), "Cormorant Garamond", Georgia, serif;
-  --sr-sans: var(--sr-font-sans), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sr-display: var(--sr-font-display), "Prata", Georgia, serif;
+  --sr-sans: var(--sr-font-sans), "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   min-height: 100svh;
+  font-synthesis: none;
   background: var(--sr-ivory);
   color: var(--sr-ink);
   font-family: var(--sr-sans);

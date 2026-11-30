@@ -1,24 +1,28 @@
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Be_Vietnam_Pro, Prata } from "next/font/google";
 
 /**
- * LAUNCH-P0-04 showroom typography (CLAUDE.md §19). Only fonts already in
- * production use by the certified renderers (Our Wedding Story, Romantic
- * Minimal, Elegant Editorial): Cormorant Garamond and Inter, both SIL Open
- * Font License 1.1, with the `vietnamese` subset. Self-hosted by next/font at
- * build time; no runtime request to Google.
+ * Showroom typography (owner choice 2026-11-30, option A): Prata for display
+ * text, Be Vietnam Pro for UI and body text. Both SIL Open Font License 1.1
+ * with the `vietnamese` subset (Prata is already used by the Se Duyên
+ * renderer). Self-hosted by next/font at build time; no runtime request to
+ * Google.
+ *
+ * Prata ships a single upright weight (400). The showroom roots set
+ * `font-synthesis: none`, so display text never gets a faux bold or faux
+ * italic; emphasis inside headings is carried by colour.
  */
 
-const display = Cormorant_Garamond({
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
+const display = Prata({
+  weight: "400",
+  style: "normal",
   subsets: ["latin", "vietnamese"],
   display: "swap",
   variable: "--sr-font-display",
 });
 
-const sans = Inter({
+const sans = Be_Vietnam_Pro({
   weight: ["400", "500", "600"],
-  style: "normal",
+  style: ["normal", "italic"],
   subsets: ["latin", "vietnamese"],
   display: "swap",
   variable: "--sr-font-sans",
