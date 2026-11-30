@@ -97,7 +97,10 @@ export function Calendar({ grid }: CalendarProps) {
                     data-in-month={cell.inCeremonyMonth ? "true" : "false"}
                   >
                     {cell.isCeremonyDay ? (
-                      <>
+                      // The heart pops in on this inline wrapper, never on the <td>:
+                      // iOS WebKit does not reliably report a table cell to the
+                      // reveal observer, so an animated cell stayed hidden for good.
+                      <span className={styles.calendarCeremonyMark}>
                         {/* eslint-disable-next-line @next/next/no-img-element -- fixed v1 decor file, rendered at its designed size */}
                         <img
                           className={styles.calendarHeart}
@@ -109,7 +112,7 @@ export function Calendar({ grid }: CalendarProps) {
                         />
                         <span className={styles.calendarCeremonyNumber}>{cell.day}</span>
                         <span className={styles.srOnly}> ({COPY.ceremonyDayNote})</span>
-                      </>
+                      </span>
                     ) : cell.inCeremonyMonth ? (
                       cell.day
                     ) : null}

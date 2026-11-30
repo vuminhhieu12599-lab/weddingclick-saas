@@ -467,7 +467,7 @@ describe("date, time, calendar and lunar", () => {
     expect(count(calendar, "<td")).toBe(35);
     expect(count(calendar, 'data-ceremony-day="true"')).toBe(1);
     const marked = calendar.slice(calendar.indexOf('data-ceremony-day="true"'));
-    expect(marked).toMatch(/^[^<]*>(<img [^>]*\/>)?<span[^>]*>18<\/span>/);
+    expect(marked).toMatch(/^[^<]*><span[^>]*>(<img [^>]*\/>)?<span[^>]*>18<\/span>/);
     // Monday 28 Sep 2026 is the first cell; 1 Oct 2026 (Thursday) is the fourth.
     const days = [...calendar.matchAll(/<td[^>]*data-in-month="(true|false)"[^>]*>([\s\S]*?)<\/td>/g)].map((match) => [
       match[1],
@@ -541,7 +541,7 @@ describe("date, time, calendar and lunar", () => {
       expect(count(calendar, `src="/renderers/wedding/elegant-editorial/v1/${file}"`), file).toBe(1);
     }
     const marked = calendar.slice(calendar.indexOf('data-ceremony-day="true"'));
-    expect(marked).toMatch(/^[^>]*><img [^>]*src="\/renderers\/wedding\/elegant-editorial\/v1\/calendar-heart\.svg"[^>]*\/><span[^>]*>18<\/span>/);
+    expect(marked).toMatch(/^[^>]*><span[^>]*><img [^>]*src="\/renderers\/wedding\/elegant-editorial\/v1\/calendar-heart\.svg"[^>]*\/><span[^>]*>18<\/span>/);
   });
 
   it("lunar present: the exact fixed label \"Tức ngày\" beside the verbatim canonical value", async () => {

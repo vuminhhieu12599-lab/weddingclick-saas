@@ -160,7 +160,7 @@ describe("reveal controller", () => {
   it("calendar: the stage holding the bouquets is never a target; card, bouquets, month and day are", () => {
     const start = el("calendarBotanicalStart");
     const end = el("calendarBotanicalEnd");
-    const card = el("calendarCard").append(start, end, el("calendarMonth"), el("calendarCeremonyDay"));
+    const card = el("calendarCard").append(start, end, el("calendarMonth"), el("calendarCeremonyMark"));
     const stage = el("calendarStage").append(card);
     const column = el("column").append(stage);
     startSectionReveal(column, fakeEnvironment().environment);
