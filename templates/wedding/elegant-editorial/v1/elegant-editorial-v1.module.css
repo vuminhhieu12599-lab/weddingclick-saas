@@ -731,6 +731,12 @@
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ee-heart) 55%, transparent));
 }
 
+/* Inline box the heart centres on (and the reveal animates); see sections/calendar.tsx. */
+.calendarCeremonyMark {
+  position: relative;
+  display: inline-block;
+}
+
 .calendarCeremonyNumber {
   position: relative;
   font-size: 12px;

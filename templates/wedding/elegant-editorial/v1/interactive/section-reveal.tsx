@@ -118,7 +118,7 @@ const REVEAL_TARGETS: readonly (readonly [string, RevealVariant | ((element: Rev
   ["calendarIntro", "rise"],
   ["calendarMonth", "headline"],
   ["calendarWeekday", "rise"],
-  ["calendarCeremonyDay", "pop"],
+  ["calendarCeremonyMark", "pop"],
   // Ceremony cards: each card, then its lines
   ["eventCard", "card"],
   ["eventTag", "rise"],
