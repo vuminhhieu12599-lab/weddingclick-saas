@@ -12,6 +12,7 @@ import {
   isValidGenericRsvpResponseKeyShape,
 } from "../generic-rsvp-response-key";
 import type { PublicGuestRsvpGateway } from "../../public-guest/public-guest-types";
+import { HEAD_MIGRATION } from "../../__tests__/migration-head";
 
 const { createPublicRsvpCapability, createGenericRsvpResponseKey } = await import(
   "../../../../app/i/[slug]/public-invitation-renderer"
@@ -341,7 +342,7 @@ describe("E: migration 0056 is additive, atomic and service_role-only", () => {
 
   it("is the one 0056 and the head migration, authored only", () => {
     // HA-CONTENT-01: 0058 (the Hồng Ân v2 catalog seed) is now the head.
-    expect(names.at(-1)).toBe("20260911041219_0059_seed_khan_voan_v1_catalog.sql");
+    expect(names.at(-1)).toBe(HEAD_MIGRATION);
     expect(names.at(-2)).toBe("20260911041218_0058_seed_hong_an_v2_catalog.sql");
     expect(names.at(-3)).toBe("20260911041217_0057_seed_hong_an_v1_catalog.sql");
     expect(names.at(-4)).toBe(file);

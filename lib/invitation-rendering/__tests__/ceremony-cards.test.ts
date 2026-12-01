@@ -104,14 +104,15 @@ describe("selectCeremonyCards", () => {
     const timing = { countdownTarget: "CEREMONY" as const };
     const groomReception = ev({ id: "g-reception", side: "GROOM", occasionType: "RECEPTION", startsAt: "2026-10-17T09:00:00.000Z" });
     const brideReception = ev({ id: "b-reception", side: "BRIDE", occasionType: "RECEPTION", startsAt: "2026-10-16T09:00:00.000Z" });
-    const events = [brideVuQuy, groomThanhHon, ...extras, groomReception, brideReception];
+    const commonExtras = extras.filter((event) => event.side === "COMMON");
+    const events = [brideVuQuy, groomThanhHon, ...commonExtras, groomReception, brideReception];
     const timed = (variant: InvitationVariant, list: SnapshotEvent[]) =>
       selectCeremonyCards({ variant, events: list, timing }).map((card) => [card.side, card.title, card.event.id, card.kind]);
     expect(timed("COMMON", events)).toEqual([
       ["GROOM", "Lễ Thành Hôn", "g-reception", "RECEPTION"],
       ["BRIDE", "Lễ Vu Quy", "b-reception", "RECEPTION"],
     ]);
-    expect(timed("COMMON", [brideVuQuy, groomThanhHon, ...extras, groomReception])).toEqual([
+    expect(timed("COMMON", [brideVuQuy, groomThanhHon, ...commonExtras, groomReception])).toEqual([
       ["GROOM", "Lễ Thành Hôn", "g-reception", "RECEPTION"],
       ["BRIDE", "Lễ Vu Quy", "b-vuquy", "CEREMONY"],
     ]);

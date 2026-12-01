@@ -10,6 +10,7 @@ import { listTemplates } from "../list-templates";
 import type { TemplatesGateway } from "../templates-gateway";
 import { lookupTemplateEditorManifest } from "../../../../templates/core/production-editor-manifests";
 import { HONG_AN_V1_MANIFEST } from "../../../../templates/wedding/hong-an/v1/manifest";
+import { HEAD_MIGRATION } from "../../__tests__/migration-head";
 
 /**
  * HA-INTEGRATION-01 (RF9/P41): the data-only catalog seed 0057 must register
@@ -32,7 +33,7 @@ describe("Hồng Ân v1 catalog seed migration 0057", () => {
     const names = readdirSync(MIGRATIONS).sort();
     // HA-CONTENT-01: 0058 (the Hồng Ân v2 catalog seed) is now the head; 0057
     // keeps its own position directly after 0056 and is otherwise untouched.
-    expect(names.at(-1)).toBe("20260911041219_0059_seed_khan_voan_v1_catalog.sql");
+    expect(names.at(-1)).toBe(HEAD_MIGRATION);
     expect(names.at(-2)).toBe("20260911041218_0058_seed_hong_an_v2_catalog.sql");
     expect(names.at(-3)).toBe(M0057);
     expect(names.at(-4)).toBe(M0056);

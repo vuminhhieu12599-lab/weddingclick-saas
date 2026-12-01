@@ -11,6 +11,7 @@ import type { TemplatesGateway } from "../templates-gateway";
 import { lookupTemplateEditorManifest } from "../../../../templates/core/production-editor-manifests";
 import { SE_DUYEN_V1_MANIFEST } from "../../../../templates/wedding/se-duyen/v1/manifest";
 import { SE_DUYEN_V2_MANIFEST } from "../../../../templates/wedding/se-duyen/v2/manifest";
+import { HEAD_MIGRATION } from "../../__tests__/migration-head";
 
 /**
  * SD-V2-CATALOG-01 (RF9/P41): the data-only catalog seed 0054 must register
@@ -34,7 +35,7 @@ describe("Se Duyên v2 catalog seed migration 0054", () => {
   it("is the head migration and is authored only (never applied by this task)", () => {
     const names = readdirSync(MIGRATIONS).sort();
     // HA-CONTENT-01: 0058 (the Hồng Ân v2 catalog seed) is now the head.
-    expect(names.at(-1)).toBe("20260911041219_0059_seed_khan_voan_v1_catalog.sql");
+    expect(names.at(-1)).toBe(HEAD_MIGRATION);
     expect(names.at(-2)).toBe("20260911041218_0058_seed_hong_an_v2_catalog.sql");
     expect(names.at(-3)).toBe("20260911041217_0057_seed_hong_an_v1_catalog.sql");
     expect(names.at(-4)).toBe("20260911041216_0056_generic_rsvp_response_key.sql");
