@@ -7,7 +7,9 @@ import { loadCustomerPortal } from "../../../lib/server/customer-portal/load-cus
 import { ApiError } from "../../../lib/server/errors/api-error";
 import { PortalGuestTool } from "./portal-guest-tool";
 import { PortalLinkCopy } from "./portal-link-copy";
-import { PortalRsvpList } from "./portal-rsvp-list";
+import { PortalRsvpExplorer } from "./portal-rsvp-explorer";
+import { PortalTabs, type PortalTab } from "./portal-tabs";
+import { PortalWishes } from "./portal-wishes";
 
 /** Every request re-resolves the PORTAL link and the Project's CURRENT publications. */
 export const dynamic = "force-dynamic";
@@ -78,49 +80,66 @@ export default async function CustomerPortalPage({ params }: { params: Promise<{
   }
 
   const headline = view.invitations[0];
+  const allResponses = view.rsvps.groups.find((group) => group.key === "ALL")?.rows ?? [];
+  const wishCount = allResponses.filter((row) => row.message !== null && row.message.trim() !== "").length;
+
+  const invitationCards = (
+    <section className="space-y-3" aria-label="Thiệp đã xuất bản">
+      {view.invitations.map((card) => (
+        <div key={card.variant} className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm" data-portal-invitation={card.variant}>
+          <p className="text-sm font-semibold text-stone-900">{VARIANT_LABELS[card.variant]}</p>
+          <p className="mt-1 text-sm text-stone-700">
+            {card.primaryName} &amp; {card.secondaryName}
+          </p>
+          <p className="mt-1 text-sm text-stone-600">
+            {card.ceremonyTitle} · {card.ceremonyDate.time} {card.ceremonyDate.weekday}, {card.ceremonyDate.day}/{card.ceremonyDate.month}/
+            {card.ceremonyDate.year}
+          </p>
+          <a href={card.invitationPath} target="_blank" rel="noopener" className="mt-3 block break-all font-mono text-xs text-stone-500 underline">
+            {card.invitationPath}
+          </a>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <a
+              href={card.invitationPath}
+              target="_blank"
+              rel="noopener"
+              className="rounded-lg bg-stone-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-stone-800"
+            >
+              Mở thiệp
+            </a>
+            <PortalLinkCopy path={card.invitationPath} />
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+
+  const tabs: PortalTab[] = [
+    { key: "rsvp", label: "Phản hồi", badge: allResponses.length, content: <PortalRsvpExplorer view={view.rsvps} /> },
+    { key: "wishes", label: "Lời chúc", badge: wishCount, content: <PortalWishes view={view.rsvps} /> },
+    ...(view.guestTool !== null
+      ? [
+          {
+            key: "guests",
+            label: "Khách mời",
+            content: <PortalGuestTool token={token} mode={view.guestTool.mode} guests={view.guestTool.guests} />,
+          },
+        ]
+      : []),
+    { key: "invitations", label: "Thiệp", content: invitationCards },
+  ];
+
   return (
-    <main className="min-h-svh bg-stone-50 px-4 py-8">
-      <div className="mx-auto w-full max-w-xl space-y-4">
-        <header className="space-y-1">
+    <main className="min-h-svh bg-stone-50 px-4 pb-10 pt-6">
+      <div className="mx-auto w-full max-w-xl">
+        <header className="space-y-1 pb-3">
           <p className="text-xs uppercase tracking-wide text-stone-500">Cổng khách hàng WeddingClick</p>
-          <h1 className="text-xl font-semibold text-stone-900">
+          <h1 className="font-serif text-2xl text-stone-900">
             {headline.primaryName} &amp; {headline.secondaryName}
           </h1>
           <p className="text-sm text-emerald-700">Thiệp đã xuất bản</p>
         </header>
-
-        <section className="space-y-3" aria-label="Thiệp đã xuất bản">
-          {view.invitations.map((card) => (
-            <div key={card.variant} className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm" data-portal-invitation={card.variant}>
-              <p className="text-sm font-semibold text-stone-900">{VARIANT_LABELS[card.variant]}</p>
-              <p className="mt-1 text-sm text-stone-700">
-                {card.primaryName} &amp; {card.secondaryName}
-              </p>
-              <p className="mt-1 text-sm text-stone-600">
-                {card.ceremonyTitle} · {card.ceremonyDate.time} {card.ceremonyDate.weekday}, {card.ceremonyDate.day}/{card.ceremonyDate.month}/
-                {card.ceremonyDate.year}
-              </p>
-              <a href={card.invitationPath} target="_blank" rel="noopener" className="mt-3 block break-all font-mono text-xs text-stone-500 underline">
-                {card.invitationPath}
-              </a>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <a
-                  href={card.invitationPath}
-                  target="_blank"
-                  rel="noopener"
-                  className="rounded-lg bg-stone-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-stone-800"
-                >
-                  Mở thiệp
-                </a>
-                <PortalLinkCopy path={card.invitationPath} />
-              </div>
-            </div>
-          ))}
-        </section>
-
-        <PortalRsvpList view={view.rsvps} />
-
-        {view.guestTool !== null && <PortalGuestTool token={token} mode={view.guestTool.mode} guests={view.guestTool.guests} />}
+        <PortalTabs tabs={tabs} />
       </div>
     </main>
   );

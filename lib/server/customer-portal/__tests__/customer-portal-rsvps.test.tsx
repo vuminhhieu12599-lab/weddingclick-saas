@@ -244,6 +244,12 @@ describe("033D K, L, S, T: static boundaries", () => {
     const portalUi = ["app/portal/[token]/page.tsx", "app/portal/[token]/portal-rsvp-list.tsx", "lib/server/customer-portal/present-portal-rsvps.ts"].map((f) => strip(read(f))).join("\n");
     expect(portalUi).not.toMatch(/issueGuestLink|regenerate|revoke|createGuest|<form|<button|onClick|service-role-client|SUPABASE_SERVICE_ROLE_KEY|localStorage|sessionStorage/);
     expect(read("app/portal/[token]/portal-rsvp-list.tsx")).not.toMatch(/^"use client"/m);
+    // 2026-12-01 owner request: tabs, side switch, status filter and search are in-memory view
+    // controls only — never a write, a fetch, storage or URL state.
+    const viewControls = ["app/portal/[token]/portal-tabs.tsx", "app/portal/[token]/portal-rsvp-explorer.tsx", "app/portal/[token]/portal-wishes.tsx"]
+      .map((f) => strip(read(f)))
+      .join("\n");
+    expect(viewControls).not.toMatch(/fetch\(|issueGuestLink|regenerate|revoke|createGuest|<form|localStorage|sessionStorage|useRouter|searchParams|service-role/);
 
     const page = strip(read("app/portal/[token]/page.tsx"));
     expect(page).toMatch(/title: "Cổng khách hàng — WeddingClick",\s+robots: \{ index: false, follow: false \},\s+referrer: "no-referrer",/);

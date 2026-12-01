@@ -6,13 +6,13 @@ import type {
   PortalRsvpSource,
 } from "../../../lib/server/customer-portal/customer-portal-types";
 
-const ATTENDANCE_LABELS: Readonly<Record<RsvpAttendanceStatus, string>> = {
+export const ATTENDANCE_LABELS: Readonly<Record<RsvpAttendanceStatus, string>> = {
   ATTENDING: "Sẽ tham dự",
   MAYBE: "Có thể tham dự",
   NOT_ATTENDING: "Không tham dự",
 };
 
-const ATTENDANCE_STYLES: Readonly<Record<RsvpAttendanceStatus, string>> = {
+export const ATTENDANCE_STYLES: Readonly<Record<RsvpAttendanceStatus, string>> = {
   ATTENDING: "bg-emerald-50 text-emerald-800",
   MAYBE: "bg-amber-50 text-amber-800",
   NOT_ATTENDING: "bg-stone-100 text-stone-700",
@@ -29,7 +29,7 @@ const GUEST_VARIANT_LABELS: Readonly<Record<InvitationVariant, string>> = {
  * `UNKNOWN` is said plainly: a response stored before the source was
  * recorded is never shown as belonging to either family.
  */
-const SOURCE_LABELS: Readonly<Record<PortalRsvpSource, string>> = {
+export const SOURCE_LABELS: Readonly<Record<PortalRsvpSource, string>> = {
   COMMON: "Phản hồi từ link chung",
   GROOM: "Phản hồi từ link thiệp nhà trai",
   BRIDE: "Phản hồi từ link thiệp nhà gái",
@@ -59,7 +59,7 @@ function RsvpSummary({ group }: { group: CustomerPortalRsvpGroup }) {
   );
 }
 
-function RsvpRow({ row }: { row: CustomerPortalRsvpRow }) {
+export function RsvpRow({ row }: { row: CustomerPortalRsvpRow }) {
   return (
     <li className="py-3" data-portal-rsvp-row={row.kind}>
       <div className="flex flex-wrap items-start justify-between gap-2">
