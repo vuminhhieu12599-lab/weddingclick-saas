@@ -34,9 +34,9 @@ describe("Hồng Ân v1 catalog seed migration 0057", () => {
     // HA-CONTENT-01: 0058 (the Hồng Ân v2 catalog seed) is now the head; 0057
     // keeps its own position directly after 0056 and is otherwise untouched.
     expect(names.at(-1)).toBe(HEAD_MIGRATION);
-    expect(names.at(-2)).toBe("20260911041218_0058_seed_hong_an_v2_catalog.sql");
-    expect(names.at(-3)).toBe(M0057);
-    expect(names.at(-4)).toBe(M0056);
+    expect(names.at(-3)).toBe("20260911041218_0058_seed_hong_an_v2_catalog.sql");
+    expect(names.at(-4)).toBe(M0057);
+    expect(names.at(-5)).toBe(M0056);
     expect(names.filter((name) => name.includes("_0057_"))).toStrictEqual([M0057]);
     expect(sql).toContain("AUTHORING ONLY — not applied.");
   });
