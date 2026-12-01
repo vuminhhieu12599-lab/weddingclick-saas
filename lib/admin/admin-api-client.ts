@@ -1,3 +1,4 @@
+import type { ProjectEventSettingsRecord } from "../server/project-event-settings/project-event-settings-types";
 import type { AssignedInvitationAlias } from "../server/invitation-alias/invitation-alias-types";
 import type { InvitationVariant, MediaType, ProjectStatus, ServiceAddonCode, ServicePackageCode } from "../domain";
 import type {
@@ -813,6 +814,28 @@ export async function fetchProjectActivity(projectId: string, cursor: string | n
   const token = await requireAccessToken();
   const suffix = cursor === null ? "activity" : `activity?${new URLSearchParams({ cursor }).toString()}`;
   const body = await requestJson<{ data: ProjectActivityPage }>(projectPath(projectId, suffix), token);
+  return body.data;
+}
+
+// ---------------------------------------------------------------------------
+// Event settings (separate reception, countdown target — migration 0060)
+// ---------------------------------------------------------------------------
+
+export async function fetchProjectEventSettings(projectId: string): Promise<ProjectEventSettingsRecord> {
+  const token = await requireAccessToken();
+  const body = await requestJson<{ data: ProjectEventSettingsRecord }>(projectPath(projectId, "event-settings"), token);
+  return body.data;
+}
+
+export async function saveProjectEventSettings(
+  projectId: string,
+  input: Pick<ProjectEventSettingsRecord, "separateReception" | "countdownTarget">,
+): Promise<ProjectEventSettingsRecord> {
+  const token = await requireAccessToken();
+  const body = await requestJson<{ data: ProjectEventSettingsRecord }>(projectPath(projectId, "event-settings"), token, {
+    method: "PUT",
+    body: input,
+  });
   return body.data;
 }
 

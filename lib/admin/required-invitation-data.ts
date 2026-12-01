@@ -1,4 +1,5 @@
 import type { EventSide, OccasionType } from "../domain";
+import { lunarDateDisplayFor } from "../domain/vietnamese-lunar-calendar";
 import { resolveCivilDateTime } from "../invitation-rendering/civil-date-time";
 import { WEDDING_VARIANT_RULES } from "../invitation-rendering/wedding-variant-rules";
 import type { ProjectEventInput, ProjectEventRecord } from "../server/project-events/project-events-types";
@@ -35,6 +36,33 @@ function slotFor(side: "GROOM" | "BRIDE", familyLabel: string): CeremonySlot {
 
 /** Operational order GROOM then BRIDE. */
 export const CEREMONY_SLOTS: readonly CeremonySlot[] = [slotFor("GROOM", "Nhà trai"), slotFor("BRIDE", "Nhà gái")];
+
+/**
+ * Separate reception (owner ruling 2026-12-01, migration 0060): each side's
+ * own RECEPTION event, edited only while "Tiệc mừng khác ngày giờ với lễ" is on.
+ */
+export const RECEPTION_SLOTS: readonly CeremonySlot[] = [
+  { side: "GROOM", occasionType: "RECEPTION", label: "Tiệc mừng — Nhà trai" },
+  { side: "BRIDE", occasionType: "RECEPTION", label: "Tiệc mừng — Nhà gái" },
+];
+
+/** Default title of a new reception, matching the card wording ("Tiệc mừng Lễ Thành Hôn"). */
+export function defaultReceptionTitle(side: "GROOM" | "BRIDE"): string {
+  return `Tiệc mừng ${WEDDING_VARIANT_RULES[side].ceremonyTitle}`;
+}
+
+/** A new reception starts as a copy of that side's ceremony form (same place), with its own title. */
+export function receptionFormFromCeremony(side: "GROOM" | "BRIDE", ceremony: CeremonyEventForm): CeremonyEventForm {
+  return { ...ceremony, title: defaultReceptionTitle(side) };
+}
+
+/**
+ * The lunar text for a civil date, computed (never typed): a date change
+ * always refreshes it so it can never disagree with the date again.
+ */
+export function withComputedLunar(form: CeremonyEventForm, date: string): CeremonyEventForm {
+  return { ...form, date, lunarDateDisplay: lunarDateDisplayFor(date) ?? form.lunarDateDisplay };
+}
 
 export type CeremonySlotState =
   | { kind: "NEW" }

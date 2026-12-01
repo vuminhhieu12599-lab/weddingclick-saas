@@ -56,7 +56,8 @@ describe("RequiredInvitationDataEditor", () => {
     expect(html).toContain("Tên cô dâu");
     expect(html.indexOf("Lễ Thành Hôn — Nhà trai")).toBeLessThan(html.indexOf("Lễ Vu Quy — Nhà gái"));
     expect(html.match(/Chưa có — sẽ tạo mới\./g)).toHaveLength(2);
-    expect(html).not.toMatch(/value="[^"]+"/);
+    // Only the countdown <select> options carry fixed values; no input is prefilled.
+    expect(html.replace(/<option value="(CEREMONY|RECEPTION)"/g, "<option")).not.toMatch(/value="[^"]+"/);
     expect(html).not.toContain("Xem trước thiệp");
     expect(html).not.toMatch(/groom_name|occasion_type|THANH_HON|VU_QUY|rendererKey/);
   });

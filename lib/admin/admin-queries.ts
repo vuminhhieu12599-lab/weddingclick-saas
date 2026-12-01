@@ -6,6 +6,7 @@ import {
   fetchProjectDesign,
   fetchProjectDressCode,
   fetchProjectEvents,
+  fetchProjectEventSettings,
   fetchProjectMedia,
   fetchProjectTasks,
   fetchProjectTimeline,
@@ -65,10 +66,14 @@ export const adminQueries = {
 
   /** Canonical wedding details + events ("Thông tin bắt buộc cho thiệp"). */
   requiredInvitationData: (projectId: string) => ({
-    key: project(projectId, "wedding-details+events"),
+    key: project(projectId, "wedding-details+events+event-settings"),
     fetch: async () => {
-      const [details, events] = await Promise.all([fetchWeddingDetails(projectId), fetchProjectEvents(projectId)]);
-      return { details, events };
+      const [details, events, eventSettings] = await Promise.all([
+        fetchWeddingDetails(projectId),
+        fetchProjectEvents(projectId),
+        fetchProjectEventSettings(projectId),
+      ]);
+      return { details, events, eventSettings };
     },
   }),
 
