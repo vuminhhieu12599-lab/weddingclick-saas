@@ -1,3 +1,4 @@
+import { countdownCeremonyV1 } from "../../../../lib/invitation-rendering/ceremony-countdown";
 import { deriveEventDateTimePresentationV1 } from "../../../../lib/invitation-rendering/event-date-time-presentation";
 import type { InvitationRendererPropsV1 } from "../../../../lib/invitation-rendering/renderer-component";
 import { OUR_WEDDING_STORY_V2_COPY } from "./copy";
@@ -101,6 +102,7 @@ export function OurWeddingStoryV2({ viewModel, sections, capabilities }: Invitat
               number={pages.invitation}
               people={people}
               ceremony={ceremony}
+              timing={viewModel.timing}
               ceremonyDate={ceremonyDate}
               cards={viewModel.ceremonyCards}
               guestDisplayName={guestDisplayName}
@@ -110,8 +112,9 @@ export function OurWeddingStoryV2({ viewModel, sections, capabilities }: Invitat
             <DateSection
               number={pages.date}
               ceremony={ceremony}
+              timing={viewModel.timing}
               ceremonyDate={ceremonyDate}
-              countdown={capabilities.clock === undefined ? null : <Countdown ceremony={ceremony} clock={capabilities.clock} />}
+              countdown={capabilities.clock === undefined ? null : <Countdown ceremony={countdownCeremonyV1(viewModel)} clock={capabilities.clock} />}
             />
           )}
           {pages.gallery === undefined ? null : <Gallery number={pages.gallery} gallery={gallery} />}

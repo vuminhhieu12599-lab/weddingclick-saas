@@ -14,6 +14,8 @@ const COPY = OUR_WEDDING_STORY_V1_COPY.date;
 interface DateProps {
   number: string;
   ceremony: InvitationViewModel["ceremony"];
+  /** Separate reception: marks reception days too (absent → ceremony day only). */
+  timing?: InvitationViewModel["timing"];
   ceremonyDate: EventDateTimePresentationV1;
   /** The countdown island, when `capabilities.clock` exists. */
   countdown: ReactNode;
@@ -26,8 +28,8 @@ interface DateProps {
  * year, days and layout come only from the shared RF-05C month grid and
  * presentation of the one canonical ceremony instant.
  */
-export function DateSection({ number, ceremony, ceremonyDate, countdown }: DateProps) {
-  const grid = deriveCeremonyMonthGridV1({ ceremony });
+export function DateSection({ number, ceremony, timing, ceremonyDate, countdown }: DateProps) {
+  const grid = deriveCeremonyMonthGridV1({ ceremony, timing });
   const cells = sundayFirstCalendarCells(grid);
   return (
     <section className={styles.section} aria-labelledby="ows-date-heading">
@@ -57,9 +59,9 @@ export function DateSection({ number, ceremony, ceremonyDate, countdown }: DateP
             ) : (
               <span
                 key={cell.day}
-                className={cell.isCeremonyDay ? `${styles.calendarDay} ${styles.calendarDayActive}` : styles.calendarDay}
-                aria-current={cell.isCeremonyDay ? "date" : undefined}
-                data-ceremony-day={cell.isCeremonyDay ? "true" : undefined}
+                className={cell.isMarkedDay ? `${styles.calendarDay} ${styles.calendarDayActive}` : styles.calendarDay}
+                aria-current={cell.isMarkedDay ? "date" : undefined}
+                data-ceremony-day={cell.isMarkedDay ? "true" : undefined}
               >
                 {cell.day}
               </span>

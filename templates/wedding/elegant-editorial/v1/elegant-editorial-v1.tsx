@@ -1,3 +1,4 @@
+import { countdownCeremonyV1 } from "../../../../lib/invitation-rendering/ceremony-countdown";
 import { deriveCeremonyMonthGridV1 } from "../../../../lib/invitation-rendering/ceremony-month-grid";
 import { deriveEventDateTimePresentationV1 } from "../../../../lib/invitation-rendering/event-date-time-presentation";
 import type { InvitationRendererPropsV1 } from "../../../../lib/invitation-rendering/renderer-component";
@@ -90,7 +91,7 @@ export function ElegantEditorialV1({ viewModel, sections, capabilities }: Invita
         <Families families={families} />
         <div className={styles.ceremonyBand}>
           <Ceremony ceremony={ceremony} ceremonyDate={ceremonyDate} />
-          {capabilities.clock !== undefined ? <Countdown ceremony={ceremony} clock={capabilities.clock} /> : null}
+          {capabilities.clock !== undefined ? <Countdown ceremony={countdownCeremonyV1(viewModel)} clock={capabilities.clock} /> : null}
           <Calendar grid={monthGrid} />
           <Events variant={viewModel.variant} cards={viewModel.ceremonyCards} />
         </div>

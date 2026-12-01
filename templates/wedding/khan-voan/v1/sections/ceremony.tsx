@@ -19,18 +19,21 @@ function present(value: string | null): value is string {
 type CalendarCell = { readonly kind: "blank"; readonly key: string } | { readonly kind: "day"; readonly key: string; readonly day: number; readonly isCeremonyDay: boolean };
 
 /** Monday-first month cells from the shared month grid (the grid itself is Monday-first). */
-function monthCells(ceremony: InvitationViewModel["ceremony"]): { month: number; year: number; cells: CalendarCell[] } {
-  const grid = deriveCeremonyMonthGridV1({ ceremony });
+function monthCells(
+  ceremony: InvitationViewModel["ceremony"],
+  timing: InvitationViewModel["timing"],
+): { month: number; year: number; cells: CalendarCell[] } {
+  const grid = deriveCeremonyMonthGridV1({ ceremony, timing });
   const firstInMonth = grid.cells.findIndex((cell) => cell.inCeremonyMonth);
   const blanks: CalendarCell[] = Array.from({ length: Math.max(0, firstInMonth) }, (_, index) => ({ kind: "blank", key: `b${String(index)}` }));
   const days: CalendarCell[] = grid.cells
     .filter((cell) => cell.inCeremonyMonth)
-    .map((cell) => ({ kind: "day", key: `d${String(cell.day)}`, day: cell.day, isCeremonyDay: cell.isCeremonyDay }));
+    .map((cell) => ({ kind: "day", key: `d${String(cell.day)}`, day: cell.day, isCeremonyDay: cell.isMarkedDay }));
   return { month: grid.month, year: grid.year, cells: [...blanks, ...days] };
 }
 
-function Calendar({ ceremony }: { ceremony: InvitationViewModel["ceremony"] }) {
-  const { month, year, cells } = monthCells(ceremony);
+function Calendar({ ceremony, timing }: { ceremony: InvitationViewModel["ceremony"]; timing: InvitationViewModel["timing"] }) {
+  const { month, year, cells } = monthCells(ceremony, timing);
   return (
     <div className={`${styles.calendar} ${styles.reveal}`}>
       <p className={styles.calendarHead}>
@@ -99,12 +102,14 @@ function ReceptionCard({ card }: { card: ViewModelCeremonyCard }) {
 
 interface CeremonyProps {
   ceremony: InvitationViewModel["ceremony"];
+  /** Separate reception: marks reception days too (absent → ceremony day only). */
+  timing?: InvitationViewModel["timing"];
   ceremonyDate: EventDateTimePresentationV1;
   cards: readonly ViewModelCeremonyCard[];
   countdown: ReactNode;
 }
 
-export function Ceremony({ ceremony, ceremonyDate, cards, countdown }: CeremonyProps) {
+export function Ceremony({ ceremony, timing, ceremonyDate, cards, countdown }: CeremonyProps) {
   const lunar = ceremony.lunarDateDisplay;
   return (
     <section className={`${styles.section} ${styles.ceremony}`} aria-labelledby="kv-rite-title">
@@ -125,7 +130,7 @@ export function Ceremony({ ceremony, ceremonyDate, cards, countdown }: CeremonyP
           ({COPY.ceremony.lunarLabel} {lunar})
         </p>
       ) : null}
-      <Calendar ceremony={ceremony} />
+      <Calendar ceremony={ceremony} timing={timing} />
       {countdown}
       {cards.length > 0 ? (
         <ol className={styles.cards} aria-label={COPY.reception.heading}>

@@ -1,3 +1,4 @@
+import { countdownCeremonyV1 } from "../../../../lib/invitation-rendering/ceremony-countdown";
 import { deriveEventDateTimePresentationV1 } from "../../../../lib/invitation-rendering/event-date-time-presentation";
 import { startMusicOnOpen } from "../../../../lib/invitation-rendering/music-control-model";
 import type { InvitationRendererPropsV1 } from "../../../../lib/invitation-rendering/renderer-component";
@@ -98,7 +99,7 @@ export function VietnameseHeritageV2({ viewModel, sections, capabilities }: Invi
           ceremony={ceremony}
           ceremonyDate={ceremonyDate}
           guestDisplayName={viewModel.guest?.displayName}
-          countdown={capabilities.clock !== undefined ? <Countdown ceremony={ceremony} clock={capabilities.clock} /> : null}
+          countdown={capabilities.clock !== undefined ? <Countdown ceremony={countdownCeremonyV1(viewModel)} clock={capabilities.clock} /> : null}
         >
           <Events cards={viewModel.ceremonyCards} />
           {sections.timeline ? <Timeline items={content.timeline} /> : null}

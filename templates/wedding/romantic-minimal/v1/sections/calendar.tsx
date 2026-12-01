@@ -14,8 +14,8 @@ const COPY = ROMANTIC_MINIMAL_V1_COPY.calendar;
  * year, day and layout come only from the shared RF-05C month grid of the one
  * canonical ceremony instant.
  */
-export function Calendar({ ceremony }: { ceremony: InvitationViewModel["ceremony"] }) {
-  const grid = deriveCeremonyMonthGridV1({ ceremony });
+export function Calendar({ ceremony, timing }: { ceremony: InvitationViewModel["ceremony"]; timing?: InvitationViewModel["timing"] }) {
+  const grid = deriveCeremonyMonthGridV1({ ceremony, timing });
   const cells = sundayFirstCalendarCells(grid);
   return (
     <section className={styles.calendarSection}>

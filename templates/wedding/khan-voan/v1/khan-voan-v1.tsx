@@ -1,3 +1,4 @@
+import { countdownCeremonyV1 } from "../../../../lib/invitation-rendering/ceremony-countdown";
 import { deriveEventDateTimePresentationV1 } from "../../../../lib/invitation-rendering/event-date-time-presentation";
 import type { MediaResolution, ResolvedMedia } from "../../../../lib/invitation-rendering/invitation-view-model-types";
 import { startMusicOnOpen } from "../../../../lib/invitation-rendering/music-control-model";
@@ -67,9 +68,10 @@ export function KhanVoanV1({ viewModel, sections, capabilities }: InvitationRend
           <Story photos={storyPhotos} loveStory={loveStory} />
           <Ceremony
             ceremony={ceremony}
+            timing={viewModel.timing}
             ceremonyDate={ceremonyDate}
             cards={viewModel.ceremonyCards}
-            countdown={capabilities.clock === undefined ? null : <Countdown ceremony={ceremony} clock={capabilities.clock} />}
+            countdown={capabilities.clock === undefined ? null : <Countdown ceremony={countdownCeremonyV1(viewModel)} clock={capabilities.clock} />}
           />
           {sections.gallery && gallery.length > 0 ? <Album gallery={gallery} /> : null}
           {capabilities.rsvp === undefined ? null : <Rsvp rsvp={capabilities.rsvp} />}

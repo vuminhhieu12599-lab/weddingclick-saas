@@ -52,3 +52,20 @@ export function deriveCeremonyCountdownV1(
     hasPassed: false,
   };
 }
+
+/**
+ * What the countdown counts down to, in the shape the countdown components
+ * already take: the ceremony itself, or (only with `timing`, owner ruling
+ * 2026-12-01) the ceremony with the Staff-chosen target instant. Without
+ * `timing` this returns `viewModel.ceremony` unchanged, so published
+ * invitations count down exactly as before. Pass it only to a countdown,
+ * never to a date display.
+ */
+export function countdownCeremonyV1(
+  viewModel: Pick<InvitationViewModel, "ceremony"> & Partial<Pick<InvitationViewModel, "timing">>,
+): InvitationViewModel["ceremony"] {
+  const target = viewModel.timing?.countdown;
+  if (target === undefined) return viewModel.ceremony;
+  return { ...viewModel.ceremony, startsAt: target.startsAt, timezone: target.timezone };
+}
+

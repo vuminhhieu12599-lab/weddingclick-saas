@@ -1,3 +1,4 @@
+import { countdownCeremonyV1 } from "../../../../lib/invitation-rendering/ceremony-countdown";
 import { deriveEventDateTimePresentationV1 } from "../../../../lib/invitation-rendering/event-date-time-presentation";
 import { startMusicOnOpen } from "../../../../lib/invitation-rendering/music-control-model";
 import type { InvitationRendererPropsV1 } from "../../../../lib/invitation-rendering/renderer-component";
@@ -181,7 +182,7 @@ export function SeDuyenV2({ viewModel, sections, capabilities }: InvitationRende
           cards={viewModel.ceremonyCards}
         />
         {timeline.length === 0 ? null : <Timeline items={timeline} />}
-        {capabilities.clock === undefined ? null : <Countdown ceremony={ceremony} clock={capabilities.clock} />}
+        {capabilities.clock === undefined ? null : <Countdown ceremony={countdownCeremonyV1(viewModel)} clock={capabilities.clock} />}
         {showAlbum ? (
           <Gallery>
             <AlbumFrames gallery={slots?.gallery ?? []} />
