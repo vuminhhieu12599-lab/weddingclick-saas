@@ -36,7 +36,10 @@ export function deriveCeremonyCountdownV1(
   if (typeof nowEpochMs !== "number" || !Number.isFinite(nowEpochMs)) {
     throw new RangeError("clock.nowEpochMs must be a finite number");
   }
-  const targetEpochMs = parseCanonicalInstantEpochMs(viewModel.ceremony.startsAt);
+  // Separate reception (owner ruling 2026-12-01): the view model sets
+  // `ceremony.countdownTarget` only when Staff turned it on; otherwise the
+  // rite itself, exactly as before.
+  const targetEpochMs = parseCanonicalInstantEpochMs(viewModel.ceremony.countdownTarget?.startsAt ?? viewModel.ceremony.startsAt);
 
   const diffMs = targetEpochMs - nowEpochMs;
   if (diffMs <= 0) {
@@ -52,3 +55,4 @@ export function deriveCeremonyCountdownV1(
     hasPassed: false,
   };
 }
+

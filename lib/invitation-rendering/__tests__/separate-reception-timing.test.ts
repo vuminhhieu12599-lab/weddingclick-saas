@@ -77,3 +77,53 @@ describe("separate reception timing", () => {
     expect(model.timing?.markedDays.map((day) => day.startsAt)).toStrictEqual([base.ceremony.startsAt]);
   });
 });
+
+describe("separate reception: shared calendar and countdown helpers", () => {
+  const ceremony = {
+    eventId: "e",
+    occasionType: "THANH_HON" as const,
+    title: "Lễ Thành Hôn" as const,
+    startsAt: "2026-12-24T03:00:00.000Z",
+    timezone: "Asia/Ho_Chi_Minh",
+    lunarDateDisplay: "16 tháng 11 năm Bính Ngọ",
+  };
+
+  it("month grid: only the ceremony day without markedDays; in-month marked days too with them", async () => {
+    const { deriveCeremonyMonthGridV1 } = await import("../ceremony-month-grid");
+    const plain = deriveCeremonyMonthGridV1({ ceremony });
+    expect(plain.cells.filter((cell) => cell.isMarkedDay).map((cell) => cell.day)).toStrictEqual([24]);
+    expect(plain.cells.every((cell) => cell.isMarkedDay === cell.isCeremonyDay)).toBe(true);
+    const timed = deriveCeremonyMonthGridV1({
+      ceremony: {
+        ...ceremony,
+        markedDays: [
+          { startsAt: "2026-12-23T09:00:00.000Z", timezone: "Asia/Ho_Chi_Minh" },
+          { startsAt: ceremony.startsAt, timezone: ceremony.timezone },
+          { startsAt: "2027-01-02T09:00:00.000Z", timezone: "Asia/Ho_Chi_Minh" },
+        ],
+      },
+    });
+    expect(timed.cells.filter((cell) => cell.isMarkedDay).map((cell) => cell.day)).toStrictEqual([23, 24]);
+    expect(timed.cells.filter((cell) => cell.isCeremonyDay).map((cell) => cell.day)).toStrictEqual([24]);
+  });
+
+  it("countdown: the rite without countdownTarget; the chosen instant with it", async () => {
+    const { deriveCeremonyCountdownV1 } = await import("../ceremony-countdown");
+    const clock = { nowEpochMs: Date.parse("2026-12-23T08:00:00.000Z") };
+    expect(deriveCeremonyCountdownV1({ ceremony }, clock)).toStrictEqual({ days: 0, hours: 19, minutes: 0, seconds: 0, hasPassed: false });
+    const toReception = deriveCeremonyCountdownV1(
+      { ceremony: { ...ceremony, countdownTarget: { startsAt: "2026-12-23T09:00:00.000Z", timezone: "Asia/Ho_Chi_Minh" } } },
+      clock,
+    );
+    expect(toReception).toStrictEqual({ days: 0, hours: 1, minutes: 0, seconds: 0, hasPassed: false });
+  });
+
+  it("view model: ceremony gets countdownTarget and markedDays only with timing", () => {
+    const base = snapshot({ variant: "GROOM" });
+    expect(vm(base).ceremony).not.toHaveProperty("countdownTarget");
+    expect(vm(base).ceremony).not.toHaveProperty("markedDays");
+    const model = vm({ ...base, events: [...base.events, GROOM_RECEPTION], timing: { countdownTarget: "RECEPTION" } });
+    expect(model.ceremony.countdownTarget?.startsAt).toBe("2026-10-17T09:00:00.000Z");
+    expect(model.ceremony.markedDays?.map((day) => day.startsAt)).toStrictEqual(["2026-10-17T09:00:00.000Z", "2026-10-18T02:00:00.000Z"]);
+  });
+});

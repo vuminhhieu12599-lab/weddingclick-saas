@@ -92,11 +92,11 @@ export function Calendar({ grid }: CalendarProps) {
                 {cells.map((cell) => (
                   <td
                     key={`${cell.year}-${cell.month}-${cell.day}`}
-                    className={cell.isCeremonyDay ? styles.calendarCeremonyDay : styles.calendarDay}
-                    data-ceremony-day={cell.isCeremonyDay ? "true" : undefined}
+                    className={cell.isMarkedDay ? styles.calendarCeremonyDay : styles.calendarDay}
+                    data-ceremony-day={cell.isMarkedDay ? "true" : undefined}
                     data-in-month={cell.inCeremonyMonth ? "true" : "false"}
                   >
-                    {cell.isCeremonyDay ? (
+                    {cell.isMarkedDay ? (
                       // The heart pops in on this inline wrapper, never on the <td>:
                       // iOS WebKit does not reliably report a table cell to the
                       // reveal observer, so an animated cell stayed hidden for good.

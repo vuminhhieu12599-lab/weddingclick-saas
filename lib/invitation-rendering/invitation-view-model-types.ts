@@ -87,7 +87,16 @@ export interface GuestOverlay {
 
 export type ViewModelPerson = SnapshotPerson;
 export type ViewModelFamily = SnapshotFamily;
-export type ViewModelCeremony = SnapshotCeremony;
+/**
+ * The Snapshot ceremony; with a separate reception (owner ruling 2026-12-01,
+ * Snapshot `timing`) the builder also sets what the shared countdown targets
+ * and which days the shared month grid marks. Absent otherwise, so older
+ * invitations render exactly as before and templates need no change.
+ */
+export type ViewModelCeremony = SnapshotCeremony & {
+  countdownTarget?: { startsAt: string; timezone: string };
+  markedDays?: { startsAt: string; timezone: string }[];
+};
 export type ViewModelEvent = SnapshotEvent;
 /** Snapshot sections with `timeline` always resolved (`false` for payloads built before it). */
 export type ViewModelSections = Required<SnapshotSections>;

@@ -25,7 +25,7 @@ function monthCells(ceremony: InvitationViewModel["ceremony"]): { month: number;
   const blanks: CalendarCell[] = Array.from({ length: Math.max(0, firstInMonth) }, (_, index) => ({ kind: "blank", key: `b${String(index)}` }));
   const days: CalendarCell[] = grid.cells
     .filter((cell) => cell.inCeremonyMonth)
-    .map((cell) => ({ kind: "day", key: `d${String(cell.day)}`, day: cell.day, isCeremonyDay: cell.isCeremonyDay }));
+    .map((cell) => ({ kind: "day", key: `d${String(cell.day)}`, day: cell.day, isCeremonyDay: cell.isMarkedDay }));
   return { month: grid.month, year: grid.year, cells: [...blanks, ...days] };
 }
 

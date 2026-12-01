@@ -16,6 +16,6 @@ export function sundayFirstCalendarCells(grid: CeremonyMonthGridV1): CalendarCel
   const blanks: CalendarCell[] = Array.from({ length: leadingBlanks }, () => ({ kind: "blank" }));
   const days: CalendarCell[] = grid.cells
     .filter((cell) => cell.inCeremonyMonth)
-    .map((cell) => ({ kind: "day", day: cell.day, isCeremonyDay: cell.isCeremonyDay }));
+    .map((cell) => ({ kind: "day", day: cell.day, isCeremonyDay: cell.isMarkedDay }));
   return [...blanks, ...days];
 }

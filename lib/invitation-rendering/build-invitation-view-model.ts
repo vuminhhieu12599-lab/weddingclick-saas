@@ -55,6 +55,7 @@ export function buildInvitationViewModel(input: BuildInvitationViewModelInput): 
   const groomFamily = projectFamily(snapshot.families.groom);
   const brideFamily = projectFamily(snapshot.families.bride);
   const cards = selectCeremonyCards(snapshot);
+  const timing = snapshot.timing === undefined ? undefined : projectTiming(snapshot, cards);
 
   const viewModel: InvitationViewModel = {
     project: { code: snapshot.project.code },
@@ -84,6 +85,7 @@ export function buildInvitationViewModel(input: BuildInvitationViewModelInput): 
       startsAt: snapshot.ceremony.startsAt,
       timezone: snapshot.ceremony.timezone,
       lunarDateDisplay: snapshot.ceremony.lunarDateDisplay,
+      ...(timing === undefined ? {} : { countdownTarget: { ...timing.countdown }, markedDays: timing.markedDays.map((day) => ({ ...day })) }),
     },
     events: snapshot.events.map(projectEvent),
     ceremonyCards: cards.map((card) => ({
@@ -92,7 +94,7 @@ export function buildInvitationViewModel(input: BuildInvitationViewModelInput): 
       event: projectEvent(card.event),
       ...(snapshot.timing === undefined ? {} : { kind: card.kind }),
     })),
-    ...(snapshot.timing === undefined ? {} : { timing: projectTiming(snapshot, cards) }),
+    ...(timing === undefined ? {} : { timing }),
     operationalSides: [...snapshot.operationalSides],
     content: {
       invitationMessage: snapshot.content.invitationMessage,
