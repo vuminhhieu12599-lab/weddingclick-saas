@@ -157,6 +157,32 @@ export interface ViewModelCeremonyCard {
   /** "Lễ Thành Hôn" (GROOM) / "Lễ Vu Quy" (BRIDE); `event.title` is untouched. */
   title: CeremonyTitle;
   event: ViewModelEvent;
+  /**
+   * Present only with `InvitationViewModel.timing` (a configured reception):
+   * RECEPTION when this card carries the side's own reception, else CEREMONY.
+   */
+  kind?: "CEREMONY" | "RECEPTION";
+}
+
+/** One instant to show on the calendar or count down to (canonical values; templates format them). */
+export interface ViewModelInstant {
+  startsAt: string;
+  timezone: string;
+}
+
+/**
+ * Separate ceremony / reception timing (owner ruling 2026-12-01). Present
+ * only when the Snapshot carries `timing`; templates must fall back to
+ * `ceremony` (today's behaviour) when it is absent.
+ */
+export interface ViewModelTiming {
+  /** What the countdown counts down to: the reception (Staff choice, when one exists) or the rite. */
+  countdown: ViewModelInstant;
+  /**
+   * Days to mark on the calendar, earliest first: the rite plus each card's
+   * own reception. May repeat a day; templates mark by local calendar day.
+   */
+  markedDays: ViewModelInstant[];
 }
 
 export interface InvitationViewModel {
@@ -188,6 +214,8 @@ export interface InvitationViewModel {
   events: ViewModelEvent[];
   /** Derived presentation only: one card per operational side, GROOM before BRIDE. */
   ceremonyCards: ViewModelCeremonyCard[];
+  /** Additive; see `ViewModelTiming`. */
+  timing?: ViewModelTiming;
   operationalSides: CoupleSide[];
   /** `timeline` is always an array here (`[]` for payloads built before it). */
   content: {

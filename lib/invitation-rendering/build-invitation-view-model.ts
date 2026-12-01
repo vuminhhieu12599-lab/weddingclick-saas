@@ -1,4 +1,4 @@
-import { selectCeremonyCards } from "./ceremony-cards";
+import { selectCeremonyCards, type CeremonyCardSelection } from "./ceremony-cards";
 import { extractSnapshotMediaRefs } from "./extract-snapshot-media-refs";
 import type {
   BuildInvitationViewModelInput,
@@ -11,7 +11,9 @@ import type {
   ViewModelGift,
   ViewModelGiftSide,
   ViewModelMedia,
+  ViewModelInstant,
   ViewModelPerson,
+  ViewModelTiming,
 } from "./invitation-view-model-types";
 import { InvitationViewModelInvariantError, projectMediaResolution } from "./media-resolution";
 import {
@@ -52,6 +54,7 @@ export function buildInvitationViewModel(input: BuildInvitationViewModelInput): 
   const bride = projectPerson(snapshot.people.bride);
   const groomFamily = projectFamily(snapshot.families.groom);
   const brideFamily = projectFamily(snapshot.families.bride);
+  const cards = selectCeremonyCards(snapshot);
 
   const viewModel: InvitationViewModel = {
     project: { code: snapshot.project.code },
@@ -83,11 +86,13 @@ export function buildInvitationViewModel(input: BuildInvitationViewModelInput): 
       lunarDateDisplay: snapshot.ceremony.lunarDateDisplay,
     },
     events: snapshot.events.map(projectEvent),
-    ceremonyCards: selectCeremonyCards(snapshot).map((card) => ({
+    ceremonyCards: cards.map((card) => ({
       side: card.side,
       title: card.title,
       event: projectEvent(card.event),
+      ...(snapshot.timing === undefined ? {} : { kind: card.kind }),
     })),
+    ...(snapshot.timing === undefined ? {} : { timing: projectTiming(snapshot, cards) }),
     operationalSides: [...snapshot.operationalSides],
     content: {
       invitationMessage: snapshot.content.invitationMessage,
@@ -343,4 +348,21 @@ function copyFlatSettings(
   settings: Record<string, SnapshotDesignSettingValue>,
 ): Record<string, SnapshotDesignSettingValue> {
   return Object.fromEntries(Object.entries(settings));
+}
+
+/**
+ * Owner ruling 2026-12-01: the countdown targets the rite, or, when Staff
+ * chose RECEPTION and a card carries a reception, the earliest such
+ * reception. The calendar marks the rite plus every card reception.
+ */
+function projectTiming(snapshot: SnapshotPayloadV1, cards: readonly CeremonyCardSelection[]): ViewModelTiming {
+  const ceremony: ViewModelInstant = { startsAt: snapshot.ceremony.startsAt, timezone: snapshot.ceremony.timezone };
+  const receptions: ViewModelInstant[] = cards
+    .filter((card) => card.kind === "RECEPTION")
+    .map((card) => ({ startsAt: card.event.startsAt, timezone: card.event.timezone }))
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+  const [firstReception] = receptions;
+  const countdown = snapshot.timing?.countdownTarget === "RECEPTION" && firstReception !== undefined ? firstReception : ceremony;
+  const markedDays = [ceremony, ...receptions].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+  return { countdown: { ...countdown }, markedDays: markedDays.map((day) => ({ ...day })) };
 }

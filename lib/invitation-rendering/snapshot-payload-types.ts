@@ -77,6 +77,18 @@ export interface SnapshotEvent {
   lunarDateDisplay: string | null;
 }
 
+/**
+ * Separate ceremony / reception timing (owner ruling 2026-12-01). Additive to
+ * payload v1 and present ONLY when Staff turned "separate reception" on for
+ * the Project (migration 0060). Payloads without it (every invitation
+ * published before this change, and every Project that never turns it on)
+ * render exactly as before: RECEPTION events stay off the cards, the
+ * calendar marks the rite only, the countdown targets the rite.
+ */
+export interface SnapshotTiming {
+  countdownTarget: "CEREMONY" | "RECEPTION";
+}
+
 /** docs/PHYSICAL_DATABASE_PLAN.md §2.7 [R20] per-side canonical gift field set. */
 export interface SnapshotGiftSide<TSide extends CoupleSide = CoupleSide> {
   side: TSide;
@@ -253,6 +265,8 @@ export interface SnapshotPayloadV1 {
   media: SnapshotMedia;
   sections: SnapshotSections;
   design: SnapshotDesign;
+  /** Additive; see `SnapshotTiming`. Absent = the pre-2026-12 behaviour. */
+  timing?: SnapshotTiming;
 }
 
 // ---------------------------------------------------------------------------
@@ -328,6 +342,8 @@ export interface BuildSnapshotPayloadInput {
   templateVersion: SnapshotTemplateVersionSource;
   /** TE-04: present iff the pinned renderer is `TEMPLATE_SLOTS`; see `SnapshotTemplateMediaSource`. */
   templateMedia?: SnapshotTemplateMediaSource;
+  /** Migration 0060 `project_event_settings`; absent = no separate reception, CEREMONY countdown. */
+  timingSettings?: { separateReception: boolean; countdownTarget: "CEREMONY" | "RECEPTION" };
 }
 
 // ---------------------------------------------------------------------------
