@@ -1,4 +1,3 @@
-import { countdownCeremonyV1 } from "../../../../lib/invitation-rendering/ceremony-countdown";
 import { deriveEventDateTimePresentationV1 } from "../../../../lib/invitation-rendering/event-date-time-presentation";
 import type { InvitationRendererPropsV1 } from "../../../../lib/invitation-rendering/renderer-component";
 import { SE_DUYEN_V1_COPY } from "./copy";
@@ -161,7 +160,7 @@ export function SeDuyenV1({ viewModel, sections, capabilities }: InvitationRende
           cards={viewModel.ceremonyCards}
         />
         {timeline.length === 0 ? null : <Timeline items={timeline} />}
-        {capabilities.clock === undefined ? null : <Countdown ceremony={countdownCeremonyV1(viewModel)} clock={capabilities.clock} />}
+        {capabilities.clock === undefined ? null : <Countdown ceremony={ceremony} clock={capabilities.clock} />}
         {showAlbum ? (
           <Gallery>
             <AlbumFrames gallery={slots?.gallery ?? []} />

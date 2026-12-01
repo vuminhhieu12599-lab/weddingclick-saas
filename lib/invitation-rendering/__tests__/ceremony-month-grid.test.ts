@@ -80,7 +80,7 @@ function expectValidGrid(grid: CeremonyMonthGridV1, ceremony: { year: number; mo
   // Plain data only: no Date objects or strings per cell.
   expect(JSON.parse(JSON.stringify(grid))).toEqual(grid);
   for (const cell of grid.cells) {
-    expect(Object.keys(cell).sort()).toEqual(["day", "inCeremonyMonth", "isCeremonyDay", "month", "year"]);
+    expect(Object.keys(cell).sort()).toEqual(["day", "inCeremonyMonth", "isCeremonyDay", "isMarkedDay", "month", "year"]);
   }
 }
 

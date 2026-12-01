@@ -1,4 +1,3 @@
-import { countdownCeremonyV1 } from "../../../../lib/invitation-rendering/ceremony-countdown";
 import { deriveEventDateTimePresentationV1 } from "../../../../lib/invitation-rendering/event-date-time-presentation";
 import { startMusicOnOpen } from "../../../../lib/invitation-rendering/music-control-model";
 import type { InvitationRendererPropsV1 } from "../../../../lib/invitation-rendering/renderer-component";
@@ -82,11 +81,11 @@ export function RomanticMinimalV1({ viewModel, sections, capabilities }: Invitat
           ceremony={ceremony}
           ceremonyDate={ceremonyDate}
           cards={viewModel.ceremonyCards}
-          countdown={capabilities.clock === undefined ? null : <Countdown ceremony={countdownCeremonyV1(viewModel)} clock={capabilities.clock} />}
+          countdown={capabilities.clock === undefined ? null : <Countdown ceremony={ceremony} clock={capabilities.clock} />}
         />
         {timeline === null ? null : <Timeline items={timeline} />}
         {loveStory === null ? null : <OurLove story={loveStory} slot={ourLoveSlot} />}
-        <Calendar ceremony={ceremony} timing={viewModel.timing} />
+        <Calendar ceremony={ceremony} />
         {capabilities.rsvp === undefined ? null : <Rsvp rsvp={capabilities.rsvp} />}
         {sections.gift ? <Gift operationalSides={operationalSides} gift={gift} qr={media.qr} clipboard={capabilities.clipboard} download={capabilities.download} /> : null}
         {sections.gallery && gallery.length > 0 ? <Album gallery={gallery} /> : null}

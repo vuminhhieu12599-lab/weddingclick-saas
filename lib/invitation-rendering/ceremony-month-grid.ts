@@ -25,9 +25,9 @@ export interface CeremonyMonthGridCellV1 {
   readonly isCeremonyDay: boolean;
   /**
    * The day templates mark (heart): the ceremony day, plus, only when the
-   * view model carries `timing` (separate reception, owner ruling
-   * 2026-12-01), every reception day that falls in the ceremony month.
-   * Without `timing` it equals `isCeremonyDay`.
+   * view model sets `ceremony.markedDays` (separate reception, owner ruling
+   * 2026-12-01), every marked day that falls in the ceremony month.
+   * Otherwise it equals `isCeremonyDay`.
    */
   readonly isMarkedDay: boolean;
 }
@@ -43,14 +43,12 @@ export interface CeremonyMonthGridV1 {
 const GRID_CELL_COUNT = 42;
 
 /** Invalid ceremony timestamp/timezone or a broken grid invariant throws `RangeError`. */
-export function deriveCeremonyMonthGridV1(
-  viewModel: Pick<InvitationViewModel, "ceremony"> & Partial<Pick<InvitationViewModel, "timing">>,
-): CeremonyMonthGridV1 {
+export function deriveCeremonyMonthGridV1(viewModel: Pick<InvitationViewModel, "ceremony">): CeremonyMonthGridV1 {
   const { startsAt, timezone } = viewModel.ceremony;
   const ceremony = resolveCivilDateTime(parseCanonicalInstantEpochMs(startsAt), timezone);
   // Each marked instant is read in its own timezone, like the cards show it.
   const markedKeys = new Set(
-    (viewModel.timing?.markedDays ?? []).map((day) => {
+    (viewModel.ceremony.markedDays ?? []).map((day) => {
       const civil = resolveCivilDateTime(parseCanonicalInstantEpochMs(day.startsAt), day.timezone);
       return `${String(civil.year)}-${String(civil.month)}-${String(civil.day)}`;
     }),
