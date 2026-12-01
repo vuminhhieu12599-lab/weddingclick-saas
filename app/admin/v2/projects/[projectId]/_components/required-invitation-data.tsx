@@ -212,7 +212,7 @@ export function RequiredInvitationDataEditor({
     const update = (patch: Partial<CeremonyEventForm>) =>
       setSlotForms((current) => ({ ...current, [key]: { ...current[key], ...patch } }));
     return (
-      <div key={key} className="mt-4 rounded-lg border border-slate-200 p-3 sm:p-4" data-slot={slot.side} data-occasion={slot.occasionType}>
+      <div key={key} className="mt-4 rounded-lg border border-slate-200 p-3 sm:p-4" data-slot={slot.side} data-kind={isReception ? "reception" : "ceremony"}>
         <h4 className="text-sm font-medium text-slate-800">{slot.label}</h4>
         {state.kind === "AMBIGUOUS" ? (
           <p className="mt-2 text-sm text-amber-700">
