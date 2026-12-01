@@ -102,7 +102,6 @@ export function OurWeddingStoryV2({ viewModel, sections, capabilities }: Invitat
               number={pages.invitation}
               people={people}
               ceremony={ceremony}
-              timing={viewModel.timing}
               ceremonyDate={ceremonyDate}
               cards={viewModel.ceremonyCards}
               guestDisplayName={guestDisplayName}

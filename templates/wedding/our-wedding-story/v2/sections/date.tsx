@@ -59,9 +59,9 @@ export function DateSection({ number, ceremony, timing, ceremonyDate, countdown 
             ) : (
               <span
                 key={cell.day}
-                className={cell.isMarkedDay ? `${styles.calendarDay} ${styles.calendarDayActive}` : styles.calendarDay}
-                aria-current={cell.isMarkedDay ? "date" : undefined}
-                data-ceremony-day={cell.isMarkedDay ? "true" : undefined}
+                className={cell.isCeremonyDay ? `${styles.calendarDay} ${styles.calendarDayActive}` : styles.calendarDay}
+                aria-current={cell.isCeremonyDay ? "date" : undefined}
+                data-ceremony-day={cell.isCeremonyDay ? "true" : undefined}
               >
                 {cell.day}
               </span>
