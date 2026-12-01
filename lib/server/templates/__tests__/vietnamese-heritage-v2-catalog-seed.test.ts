@@ -11,6 +11,7 @@ import type { TemplatesGateway } from "../templates-gateway";
 import { lookupTemplateEditorManifest } from "../../../../templates/core/production-editor-manifests";
 import { VIETNAMESE_HERITAGE_V1_MANIFEST } from "../../../../templates/wedding/vietnamese-heritage/v1/manifest";
 import { VIETNAMESE_HERITAGE_V2_MANIFEST } from "../../../../templates/wedding/vietnamese-heritage/v2/manifest";
+import { HEAD_MIGRATION } from "../../__tests__/migration-head";
 
 /**
  * VH-V2-RELEASE-READINESS (RF9/P41): the data-only catalog seed 0050 must
@@ -35,16 +36,16 @@ describe("Vietnamese Heritage v2 catalog seed migration 0050", () => {
     // follows 0049 directly.
     // HA-INTEGRATION-01: 0057 (the Hồng Ân v1 catalog seed) is now the head.
     // HA-CONTENT-01: 0058 (the Hồng Ân v2 catalog seed) is now the head.
-    expect(names.at(-1)).toBe("20260911041219_0059_seed_khan_voan_v1_catalog.sql");
-    expect(names.at(-2)).toBe("20260911041218_0058_seed_hong_an_v2_catalog.sql");
-    expect(names.at(-3)).toBe("20260911041217_0057_seed_hong_an_v1_catalog.sql");
-    expect(names.at(-4)).toBe("20260911041216_0056_generic_rsvp_response_key.sql");
-    expect(names.at(-5)).toBe("20260911041215_0055_rsvp_invitation_source.sql");
-    expect(names.at(-7)).toBe("20260911041213_0053_staff_approval_on_behalf.sql");
-    expect(names.at(-8)).toBe("20260911041212_0052_seed_se_duyen_v1_catalog.sql");
-    expect(names.at(-9)).toBe("20260911041211_0051_seed_our_wedding_story_v2_catalog.sql");
-    expect(names.at(-10)).toBe(M0050);
-    expect(names.at(-11)).toBe("20260911041209_0049_invitation_public_aliases.sql");
+    expect(names.at(-1)).toBe(HEAD_MIGRATION);
+    expect(names.at(-3)).toBe("20260911041218_0058_seed_hong_an_v2_catalog.sql");
+    expect(names.at(-4)).toBe("20260911041217_0057_seed_hong_an_v1_catalog.sql");
+    expect(names.at(-5)).toBe("20260911041216_0056_generic_rsvp_response_key.sql");
+    expect(names.at(-6)).toBe("20260911041215_0055_rsvp_invitation_source.sql");
+    expect(names.at(-8)).toBe("20260911041213_0053_staff_approval_on_behalf.sql");
+    expect(names.at(-9)).toBe("20260911041212_0052_seed_se_duyen_v1_catalog.sql");
+    expect(names.at(-10)).toBe("20260911041211_0051_seed_our_wedding_story_v2_catalog.sql");
+    expect(names.at(-11)).toBe(M0050);
+    expect(names.at(-12)).toBe("20260911041209_0049_invitation_public_aliases.sql");
     expect(sql).toContain("AUTHORING ONLY — not applied.");
   });
 

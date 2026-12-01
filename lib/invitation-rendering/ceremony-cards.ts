@@ -20,28 +20,44 @@ import type { CeremonyTitle, CoupleSide } from "./wedding-domain-types";
  *
  * The visible title is the rite-derived business title; `event.title` itself
  * is never changed and stays available to other surfaces.
+ *
+ * Separate reception (owner ruling 2026-12-01): ONLY when the Snapshot
+ * carries `timing` (written by the builder when a reception is configured),
+ * a side that also has its own RECEPTION event shows that reception on its
+ * card (date, time, venue, map), under the same rite-derived title. Without
+ * `timing` (every older payload) the rule above is unchanged. A side
+ * without its rite still has no card. `kind` says which event the card holds.
  */
 export interface CeremonyCardSelection {
   side: CoupleSide;
   /** Rite-derived presentation title (RF3), never the event's own title. */
   title: CeremonyTitle;
   event: SnapshotEvent;
+  kind: "CEREMONY" | "RECEPTION";
 }
 
 /** Presentation order of the two couple sides: GROOM always before BRIDE. */
 const CEREMONY_CARD_SIDE_ORDER: readonly CoupleSide[] = ["GROOM", "BRIDE"];
 
-export function selectCeremonyCards(snapshot: Pick<SnapshotPayloadV1, "variant" | "events">): CeremonyCardSelection[] {
+export function selectCeremonyCards(
+  snapshot: Pick<SnapshotPayloadV1, "variant" | "events"> & Partial<Pick<SnapshotPayloadV1, "timing">>,
+): CeremonyCardSelection[] {
   const operationalSides = WEDDING_VARIANT_RULES[snapshot.variant].operationalSides;
   const cards: CeremonyCardSelection[] = [];
 
   for (const side of CEREMONY_CARD_SIDE_ORDER) {
     if (!operationalSides.includes(side)) continue;
     const { ceremonyOccasion, ceremonyTitle } = WEDDING_VARIANT_RULES[side];
-    const [first] = snapshot.events
-      .filter((event) => event.side === side && event.occasionType === ceremonyOccasion)
-      .sort(compareEventsForDisplay);
-    if (first !== undefined) cards.push({ side, title: ceremonyTitle, event: first });
+    const onSide = (occasion: string) =>
+      snapshot.events.filter((event) => event.side === side && event.occasionType === occasion).sort(compareEventsForDisplay);
+    const [rite] = onSide(ceremonyOccasion);
+    if (rite === undefined) continue;
+    const [reception] = snapshot.timing === undefined ? [] : onSide("RECEPTION");
+    cards.push(
+      reception === undefined
+        ? { side, title: ceremonyTitle, event: rite, kind: "CEREMONY" }
+        : { side, title: ceremonyTitle, event: reception, kind: "RECEPTION" },
+    );
   }
 
   return cards;

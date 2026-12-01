@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { validateTemplateDesignManifest } from "../../project-design/validate-template-design-manifest";
 import { KHAN_VOAN_V1_MANIFEST } from "../../../../templates/wedding/khan-voan/v1/manifest";
+import { HEAD_MIGRATION } from "../../__tests__/migration-head";
 
 const MIGRATIONS = join(__dirname, "../../../../supabase/migrations");
 const M0059 = "20260911041219_0059_seed_khan_voan_v1_catalog.sql";
@@ -17,7 +18,7 @@ function jsonLiterals(): unknown[] {
 
 describe("Khăn Voan v1 catalog seed migration 0059", () => {
   it("is the head migration", () => {
-    expect(readdirSync(MIGRATIONS).sort().at(-1)).toBe(M0059);
+    expect(readdirSync(MIGRATIONS).sort().at(-1)).toBe(HEAD_MIGRATION);
   });
 
   it("seeds the code identity: template code, display name and renderer key", () => {

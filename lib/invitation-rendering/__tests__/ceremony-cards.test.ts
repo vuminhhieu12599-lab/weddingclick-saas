@@ -94,6 +94,31 @@ describe("selectCeremonyCards", () => {
     expect(cards("GROOM", byId)[0]?.[2]).toBe("g-a");
   });
 
+  it("J: without Snapshot timing a side RECEPTION never takes a card (every older payload stays as before)", () => {
+    const groomReception = ev({ id: "g-reception", side: "GROOM", occasionType: "RECEPTION" });
+    expect(cards("GROOM", [groomThanhHon, groomReception])).toEqual([["GROOM", "Lễ Thành Hôn", "g-thanhhon"]]);
+    expect(selectCeremonyCards({ variant: "GROOM", events: [groomThanhHon, groomReception] })[0]?.kind).toBe("CEREMONY");
+  });
+
+  it("K: with Snapshot timing a side's own RECEPTION takes its card (same title); COMMON receptions never; no rite → no card", () => {
+    const timing = { countdownTarget: "CEREMONY" as const };
+    const groomReception = ev({ id: "g-reception", side: "GROOM", occasionType: "RECEPTION", startsAt: "2026-10-17T09:00:00.000Z" });
+    const brideReception = ev({ id: "b-reception", side: "BRIDE", occasionType: "RECEPTION", startsAt: "2026-10-16T09:00:00.000Z" });
+    const commonExtras = extras.filter((event) => event.side === "COMMON");
+    const events = [brideVuQuy, groomThanhHon, ...commonExtras, groomReception, brideReception];
+    const timed = (variant: InvitationVariant, list: SnapshotEvent[]) =>
+      selectCeremonyCards({ variant, events: list, timing }).map((card) => [card.side, card.title, card.event.id, card.kind]);
+    expect(timed("COMMON", events)).toEqual([
+      ["GROOM", "Lễ Thành Hôn", "g-reception", "RECEPTION"],
+      ["BRIDE", "Lễ Vu Quy", "b-reception", "RECEPTION"],
+    ]);
+    expect(timed("COMMON", [brideVuQuy, groomThanhHon, ...commonExtras, groomReception])).toEqual([
+      ["GROOM", "Lễ Thành Hôn", "g-reception", "RECEPTION"],
+      ["BRIDE", "Lễ Vu Quy", "b-vuquy", "CEREMONY"],
+    ]);
+    expect(timed("GROOM", [groomReception])).toEqual([]);
+  });
+
   it("H/I: the card title is rite-derived and the event keeps its own canonical title", () => {
     const [groom, bride] = selectCeremonyCards({ variant: "COMMON", events: [brideVuQuy, groomThanhHon] });
     expect(groom?.title).toBe("Lễ Thành Hôn");

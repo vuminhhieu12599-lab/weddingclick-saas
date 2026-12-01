@@ -141,6 +141,9 @@ export function buildSnapshotPayload(input: BuildSnapshotPayloadInput): BuildSna
     sections: projectSections(content, snapshotMedia, gift, input.templateMedia),
     design: projectDesign(design),
   };
+  if (input.timingSettings?.separateReception === true) {
+    payload.timing = { countdownTarget: input.timingSettings.countdownTarget };
+  }
 
   return { status: "SUCCESS", payload, issues: [] };
 }

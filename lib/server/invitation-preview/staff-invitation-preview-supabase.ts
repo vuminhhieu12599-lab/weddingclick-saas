@@ -4,6 +4,7 @@ import { lookupTemplateEditorManifest } from "../../../templates/core/production
 import { PRODUCTION_COMPATIBILITY_REGISTRY } from "../../../templates/core/production-renderer-manifests";
 import { supabaseProjectDesignGateway } from "../supabase/project-design-repository";
 import { supabaseProjectDressCodeGateway } from "../supabase/project-dress-code-repository";
+import { supabaseProjectEventSettingsGateway } from "../supabase/project-event-settings-repository";
 import { supabaseProjectEventsGateway } from "../supabase/project-events-repository";
 import { supabaseProjectMediaGateway } from "../supabase/project-media-repository";
 import { supabaseProjectGateway } from "../supabase/project-repository";
@@ -29,6 +30,7 @@ export const supabaseStaffInvitationPreviewDependencies: StaffInvitationPreviewD
   media: supabaseProjectMediaGateway,
   timeline: supabaseProjectTimelineGateway,
   dressCode: supabaseProjectDressCodeGateway,
+  eventSettings: supabaseProjectEventSettingsGateway,
   templateSlots: supabaseTemplateMediaSlotGateway,
   lookupEditorManifest: lookupTemplateEditorManifest,
   createMediaResolver: createSupabaseMediaResolver,

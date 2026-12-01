@@ -1,3 +1,4 @@
+import type { ProjectEventSettingsGateway } from "../project-event-settings/project-event-settings-types";
 import { RendererSelectionError } from "../../invitation-rendering/renderer-selection-errors";
 import type {
   BuildSnapshotPayloadInput,
@@ -30,6 +31,8 @@ export interface SnapshotContentSourceGateways<TClient> {
   templateSlots: Pick<TemplateMediaSlotGateway<TClient>, "listSlotItems">;
   /** TE-04: exact-key production editor registry lookup; `undefined` fails closed. */
   lookupEditorManifest: (rendererKey: string) => TemplateEditorManifestV1 | undefined;
+  /** Migration 0060 timing settings; optional so callers without it keep the CEREMONY default. */
+  eventSettings?: ProjectEventSettingsGateway<TClient>;
 }
 
 /**
@@ -61,10 +64,11 @@ export async function loadSnapshotPayloadInput<TClient>(
     throw new Error("Snapshot source project id must be a valid UUID");
   }
 
-  const [mediaRows, timelineItems, dressCode] = await Promise.all([
+  const [mediaRows, timelineItems, dressCode, eventSettings] = await Promise.all([
     gateways.media.listProjectMedia(staff.supabase, projectId),
     gateways.timeline.listProjectTimelineItems(staff.supabase, projectId),
     gateways.dressCode.getProjectDressCode(staff.supabase, projectId),
+    gateways.eventSettings === undefined ? null : gateways.eventSettings.getProjectEventSettings(staff.supabase, projectId),
   ]);
 
   const media: SnapshotMediaSource[] = mediaRows.map((row) => ({
@@ -88,6 +92,9 @@ export async function loadSnapshotPayloadInput<TClient>(
     timelineItems,
     dressCode: dressCode === null ? null : dressCode.dressCode,
     dressCodeSwatches: dressCode === null ? [] : dressCode.swatches,
+    ...(eventSettings === null
+      ? {}
+      : { timingSettings: { separateReception: eventSettings.separateReception, countdownTarget: eventSettings.countdownTarget } }),
   };
   if (manifest.mediaModel === "LEGACY_ROLES") {
     return input;

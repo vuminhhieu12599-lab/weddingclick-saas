@@ -1096,3 +1096,19 @@ describe("input mutation safety", () => {
     expect(a.events[0]).not.toBe(b.events[0]);
   });
 });
+
+describe("separate reception timing (owner ruling 2026-12-01)", () => {
+  it("no timing key unless Staff turned separate reception on", () => {
+    expect(success()).not.toHaveProperty("timing");
+    expect(success({ timingSettings: { separateReception: false, countdownTarget: "RECEPTION" } })).not.toHaveProperty("timing");
+  });
+
+  it("separate reception on: timing carries the countdown choice; events are unchanged", () => {
+    const off = success();
+    const on = success({ timingSettings: { separateReception: true, countdownTarget: "RECEPTION" } });
+    expect(on.timing).toStrictEqual({ countdownTarget: "RECEPTION" });
+    expect(on.events).toStrictEqual(off.events);
+    expect(on.ceremony).toStrictEqual(off.ceremony);
+  });
+});
+
