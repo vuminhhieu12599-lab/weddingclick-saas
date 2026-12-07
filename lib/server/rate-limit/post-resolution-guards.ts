@@ -51,6 +51,7 @@ export function withGuestLinkMintLimit(gateway: PortalGuestLinkGateway, store: R
       return target;
     },
     getInvitationSlug: (client, projectId, variant) => gateway.getInvitationSlug(client, projectId, variant),
+    ...(gateway.getInvitationAlias === undefined ? {} : { getInvitationAlias: gateway.getInvitationAlias.bind(gateway) }),
     replaceGuestToken: (client, params) => gateway.replaceGuestToken(client, params),
   };
 }

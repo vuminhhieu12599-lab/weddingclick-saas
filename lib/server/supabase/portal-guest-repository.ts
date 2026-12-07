@@ -285,7 +285,30 @@ export function getServiceRolePortalGuestLinkGateway(): PortalGuestLinkGateway {
         hasIssuedLink: record.linkIssued,
         revoked: record.revoked,
         packageCode: project.data.package_code_snapshot,
+        displayName: record.displayName,
       };
+    },
+
+    async getInvitationAlias(client, projectId, variant) {
+      pinned(client, projectId);
+      // The alias only prettifies the path: any failure falls back to the canonical slug.
+      try {
+        const supabase = createServiceRoleSupabaseClient();
+        const invitation = await supabase.from("project_invitations").select("id").eq("project_id", projectId).eq("variant", variant).maybeSingle();
+        if (invitation.error || invitation.data === null || typeof invitation.data.id !== "string") return null;
+        const alias = await supabase
+          .from("invitation_public_aliases")
+          .select("alias")
+          .eq("project_id", projectId)
+          .eq("invitation_id", invitation.data.id)
+          .order("created_at", { ascending: true })
+          .limit(1);
+        if (alias.error || !Array.isArray(alias.data)) return null;
+        const value: unknown = alias.data[0]?.alias;
+        return typeof value === "string" && value.length > 0 ? value : null;
+      } catch {
+        return null;
+      }
     },
 
     async getInvitationSlug(client, projectId, variant) {
@@ -337,6 +360,8 @@ export function getServiceRolePortalGuestLinkGateway(): PortalGuestLinkGateway {
       const variant = params.expectedInvitationVariant;
       const guarded = variant === null ? issuance.is("invitation_variant", null) : issuance.eq("invitation_variant", variant);
       const updated = await guarded.select("id");
+      // A namesake's named link already holds this hash (guests.token_hash is UNIQUE).
+      if (updated.error?.code === "23505") return "DUPLICATE_TOKEN";
       if (updated.error || !Array.isArray(updated.data) || updated.data.length > 1) fail();
       return updated.data.length === 1;
     },

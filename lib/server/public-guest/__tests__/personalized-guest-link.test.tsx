@@ -554,7 +554,8 @@ describe("S–V: containment and privacy", () => {
     expect(importersOf("public-guest-repository").sort()).toEqual(
       ["lib/server/public-guest/public-guest-supabase.ts", "lib/server/public-rsvp/public-rsvp-supabase.ts"].sort(),
     );
-    expect(importersOf("public-guest-supabase")).toEqual(["app/i/[slug]/g/[token]/page.tsx"]);
+    // Owner 2026-12-07: the named guest link page goes through the same personalized pipeline.
+    expect(importersOf("public-guest-supabase").sort()).toEqual(["app/i/[slug]/[guest]/page.tsx", "app/i/[slug]/g/[token]/page.tsx"].sort());
     const repo = strip(read("lib/server/supabase/public-guest-repository.ts"));
     expect([...repo.matchAll(/\.rpc\(\s*["']([a-z_]+)["']/g)].map((m) => m[1])).toEqual(["get_public_guest_invitation", "submit_public_guest_rsvp"]);
     expect(repo).not.toMatch(/\.from\(|\.storage\b|console\./);

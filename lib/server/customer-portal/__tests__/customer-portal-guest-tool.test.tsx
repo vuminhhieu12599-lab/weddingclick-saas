@@ -499,10 +499,15 @@ describe("033E-A AG–AO: boundaries and UI", () => {
 // Task 033E-B — Portal personalized guest link ISSUE / REGENERATE
 // ---------------------------------------------------------------------------
 
-const LINK = /^\/i\/([a-z0-9-]+)\/g\/([A-Za-z0-9_-]{43})$/;
+// Owner 2026-12-07: guests with a display name get a named link /i/<slug>/<name>; the random /g/<token> form remains valid.
+const LINK = /^\/i\/([a-z0-9-]+)\/(?:g\/([A-Za-z0-9_-]{43})|([a-z0-9]+(?:-[a-z0-9]+)*))$/;
 const action = (value: string) => body({ action: value });
 const issuePortal = (token: string, guestId: string, act: string, d = deps()) => issuePortalGuestLink(token, guestId, action(act), d);
-const tokenOf = (path: string) => LINK.exec(path)![2];
+/** The hashed credential: the raw random token, or "<canonical slug>/<name>" for a named link. */
+const tokenOf = (path: string) => {
+  const match = LINK.exec(path)!;
+  return match[2] ?? `${match[1]}/${match[3]}`;
+};
 const tokenWrites = () => writes.filter((w) => "token_hash" in w.payload);
 
 /** Mirrors 0042 resolve_public_guest: published slug, issued hash, same Project, permitted variant, active. */
@@ -511,7 +516,7 @@ function resolvesTo(path: string): string | null {
   if (match === null) return null;
   const inv = db.project_invitations.find((row) => row.public_slug === match[1] && row.published_version_id !== null);
   if (inv === undefined) return null;
-  const hash = "\\x" + hex(hashAccessToken(match[2]));
+  const hash = "\\x" + hex(hashAccessToken(tokenOf(path)));
   const g = db.guests.find((row) => row.token_hash === hash && row.token_issued_at !== null);
   if (g === undefined || g.project_id !== inv.project_id || g.revoked_at !== null) return null;
   const pkg = db.projects.find((p) => p.id === g.project_id)?.package_code_snapshot;
@@ -547,6 +552,8 @@ describe("033E-B A–U: Portal ISSUE / REGENERATE", () => {
   it("C/S/T: REGENERATE replaces hash/hint/issued_at; the old link stops resolving at once, the new one resolves", async () => {
     const first = await issuePortal(PORTAL_A.rawToken, GUEST_A1, "ISSUE");
     const firstHash = guest(GUEST_A1).token_hash;
+    // A named link follows the name: regenerating after a rename gives the new name's link.
+    guest(GUEST_A1).display_name = "Anh Hiếu và vợ";
     const second = await issuePortal(PORTAL_A.rawToken, GUEST_A1, "REGENERATE");
     expect(second.personalizedUrl).not.toBe(first.personalizedUrl);
     expect(guest(GUEST_A1).token_hash).not.toBe(firstHash);

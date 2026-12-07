@@ -37,7 +37,7 @@ export const supabaseGuestLinkStaffGateway: GuestLinkGateway<SupabaseClient> = {
   async getGuestLinkTarget(client, projectId, guestId) {
     const { data: guest, error } = await client
       .from("guests")
-      .select("invitation_variant, token_issued_at, revoked_at")
+      .select("invitation_variant, token_issued_at, revoked_at, display_name")
       .eq("id", guestId)
       .eq("project_id", projectId)
       .maybeSingle();
@@ -66,7 +66,37 @@ export const supabaseGuestLinkStaffGateway: GuestLinkGateway<SupabaseClient> = {
       hasIssuedLink: guest.token_issued_at !== null,
       revoked: guest.revoked_at !== null,
       packageCode: project.package_code_snapshot,
+      ...(typeof guest.display_name === "string" ? { displayName: guest.display_name } : {}),
     };
+  },
+
+  async getInvitationAlias(client, projectId, variant) {
+    // The alias only prettifies the path: any failure falls back to the canonical slug.
+    try {
+      const { data: invitation, error } = await client
+        .from("project_invitations")
+        .select("id")
+        .eq("project_id", projectId)
+        .eq("variant", variant)
+        .maybeSingle();
+      if (error || invitation === null || typeof invitation.id !== "string") {
+        return null;
+      }
+      const { data, error: aliasError } = await client
+        .from("invitation_public_aliases")
+        .select("alias")
+        .eq("project_id", projectId)
+        .eq("invitation_id", invitation.id)
+        .order("created_at", { ascending: true })
+        .limit(1);
+      if (aliasError || !Array.isArray(data)) {
+        return null;
+      }
+      const value: unknown = data[0]?.alias;
+      return typeof value === "string" && value.length > 0 ? value : null;
+    } catch {
+      return null;
+    }
   },
 
   async getInvitationSlug(client, projectId, variant) {
@@ -104,6 +134,10 @@ export const supabaseGuestLinkStaffGateway: GuestLinkGateway<SupabaseClient> = {
     const variant = params.expectedInvitationVariant;
     const guarded = variant === null ? issuance.is("invitation_variant", null) : issuance.eq("invitation_variant", variant);
     const { data, error } = await guarded.select("id");
+    // A namesake's named link already holds this hash (guests.token_hash is UNIQUE).
+    if (error?.code === "23505") {
+      return "DUPLICATE_TOKEN";
+    }
     if (error) {
       throw new Error("Failed to update guest link");
     }

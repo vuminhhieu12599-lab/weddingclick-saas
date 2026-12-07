@@ -1,4 +1,5 @@
-import { hashAccessToken, isValidRawAccessTokenShape } from "../auth/access-token-crypto";
+import { hashAccessToken } from "../auth/access-token-crypto";
+import { isValidGuestCredential } from "../guest-links/named-guest-link";
 import { isWellFormedPublicSlug, loadPublicInvitation, type LoadPublicInvitationDependencies } from "../public-invitation/load-public-invitation";
 import type { PublicInvitationView } from "../public-invitation/public-invitation-types";
 import type { PublicGuestGateway } from "./public-guest-types";
@@ -26,7 +27,7 @@ export async function loadPersonalizedPublicInvitation(
   rawToken: string,
   deps: LoadPersonalizedPublicInvitationDependencies,
 ): Promise<PublicInvitationView | null> {
-  if (!isWellFormedPublicSlug(publicSlug) || !isValidRawAccessTokenShape(rawToken)) {
+  if (!isWellFormedPublicSlug(publicSlug) || !isValidGuestCredential(rawToken)) {
     return null;
   }
   const guest = await deps.guests.getPublicGuest(publicSlug, hashAccessToken(rawToken));

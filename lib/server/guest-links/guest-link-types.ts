@@ -25,6 +25,8 @@ export interface GuestLinkTarget {
   revoked: boolean;
   /** `projects.package_code_snapshot`. */
   packageCode: string;
+  /** The guest's display name: when present, the issued link is a named link (owner 2026-12-07). */
+  displayName?: string;
 }
 
 export interface ReplaceGuestTokenParams {
@@ -54,20 +56,23 @@ export interface GuestLinkGateway<TClient> {
   getGuestLinkTarget(client: TClient, projectId: string, guestId: string): Promise<GuestLinkTarget | null>;
   /** The invitation's public slug, or `null` when the Project has no invitation of that variant. */
   getInvitationSlug(client: TClient, projectId: string, variant: InvitationVariant): Promise<string | null>;
+  /** The invitation's friendly alias (e.g. `viet-hoang&phuong-thao`), used only to make the path pretty. */
+  getInvitationAlias?(client: TClient, projectId: string, variant: InvitationVariant): Promise<string | null>;
   /**
    * Conditional in-place rotation (`UPDATE guests SET token_hash, token_hint,
    * token_issued_at` guarded on project, active guest, the expected
    * `token_issued_at` state and, since Task 033E-B, the expected
    * `invitation_variant` — one atomic statement).
    * `false` = no row matched (concurrent change) — nothing written.
+   * `"DUPLICATE_TOKEN"` = the hash already belongs to another guest (a namesake's named link).
    */
-  replaceGuestToken(client: TClient, params: ReplaceGuestTokenParams): Promise<boolean>;
+  replaceGuestToken(client: TClient, params: ReplaceGuestTokenParams): Promise<boolean | "DUPLICATE_TOKEN">;
 }
 
 export interface IssuedGuestLink {
   guestId: string;
   projectId: string;
   invitationVariant: InvitationVariant;
-  /** `/i/[slug]/g/[token]` — carries the raw token; returned once, never stored. */
+  /** `/i/[slug]/g/[token]` (random token) or `/i/[alias]/[name]` (named link). */
   invitationPath: string;
 }
