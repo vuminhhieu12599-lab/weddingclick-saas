@@ -100,6 +100,8 @@ export const TEMPLATE_EDITOR_PERSON_BOUND_SLOT_EXCEPTIONS: Readonly<Record<strin
   // Khăn Voan v1 (2026-11-27): the two arch portraits follow their person when
   // the BRIDE variant puts the bride first, so they are person-bound too.
   "wedding.khan-voan.v1": Object.freeze(["groomPortrait", "bridePortrait"]),
+  // Rèm Nhung v1 (2026-12-07): same arch portraits, same person binding.
+  "wedding.rem-nhung.v1": Object.freeze(["groomPortrait", "bridePortrait"]),
 });
 
 function isPersonBoundSlotException(rendererKey: string, slotKey: string): boolean {

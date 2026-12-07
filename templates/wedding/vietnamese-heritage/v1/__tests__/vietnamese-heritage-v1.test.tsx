@@ -401,6 +401,8 @@ describe("C. registry coexistence", () => {
       "wedding.hong-an.v2",
       // Khăn Voan v1 is appended eleventh.
       "wedding.khan-voan.v1",
+      // Rèm Nhung v1 is appended twelfth.
+      "wedding.rem-nhung.v1",
     ]);
     expect(PRODUCTION_COMPATIBILITY_REGISTRY.lookupManifest(EE_KEY)).toStrictEqual(ELEGANT_EDITORIAL_V1_MANIFEST);
     expect(PRODUCTION_COMPATIBILITY_REGISTRY.lookupManifest(VH_KEY)).toStrictEqual(VIETNAMESE_HERITAGE_V1_MANIFEST);

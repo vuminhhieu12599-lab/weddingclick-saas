@@ -11,6 +11,7 @@ import { SE_DUYEN_V2_MANIFEST } from "../../wedding/se-duyen/v2/manifest";
 import { HONG_AN_V1_MANIFEST } from "../../wedding/hong-an/v1/manifest";
 import { HONG_AN_V2_MANIFEST } from "../../wedding/hong-an/v2/manifest";
 import { KHAN_VOAN_V1_MANIFEST } from "../../wedding/khan-voan/v1/manifest";
+import { REM_NHUNG_V1_MANIFEST } from "../../wedding/rem-nhung/v1/manifest";
 import { VIETNAMESE_HERITAGE_V1_MANIFEST } from "../../wedding/vietnamese-heritage/v1/manifest";
 import { VIETNAMESE_HERITAGE_V2_MANIFEST } from "../../wedding/vietnamese-heritage/v2/manifest";
 import { OUR_WEDDING_STORY_V2_MANIFEST } from "../../wedding/our-wedding-story/v2/manifest";
@@ -52,6 +53,7 @@ const SD2_KEY = "wedding.se-duyen.v2";
 const HA_KEY = "wedding.hong-an.v1";
 const HA2_KEY = "wedding.hong-an.v2";
 const KV_KEY = "wedding.khan-voan.v1";
+const RN_KEY = "wedding.rem-nhung.v1";
 
 function isDeepFrozen(value: unknown): boolean {
   if (typeof value !== "object" || value === null) return true;
@@ -184,7 +186,7 @@ describe("P27 — production manifest list and derived keys", () => {
   // HA-INTEGRATION-01 generalization: Hồng Ân v1 is appended ninth; the first eight keep their positions.
   // HA-CONTENT-01 generalization: Hồng Ân v2 is appended tenth; the first nine keep their positions.
   it("contains exactly Elegant Editorial v1, Vietnamese Heritage v1, Romantic Minimal v1, Our Wedding Story v1, Vietnamese Heritage v2, Our Wedding Story v2, Se Duyên v1, Se Duyên v2, Hồng Ân v1 then Hồng Ân v2, validated and deeply frozen", () => {
-    expect(PRODUCTION_RENDERER_MANIFESTS).toHaveLength(11);
+    expect(PRODUCTION_RENDERER_MANIFESTS).toHaveLength(12);
     expect(PRODUCTION_RENDERER_MANIFESTS[0]).toStrictEqual(ELEGANT_EDITORIAL_V1_MANIFEST);
     expect(PRODUCTION_RENDERER_MANIFESTS[0]).not.toBe(ELEGANT_EDITORIAL_V1_MANIFEST);
     expect(PRODUCTION_RENDERER_MANIFESTS[1]).toStrictEqual(VIETNAMESE_HERITAGE_V1_MANIFEST);
@@ -208,6 +210,8 @@ describe("P27 — production manifest list and derived keys", () => {
     // Khăn Voan v1 is appended eleventh; the first ten keep their positions.
     expect(PRODUCTION_RENDERER_MANIFESTS[10]).toStrictEqual(KHAN_VOAN_V1_MANIFEST);
     expect(PRODUCTION_RENDERER_MANIFESTS[10]).not.toBe(KHAN_VOAN_V1_MANIFEST);
+    expect(PRODUCTION_RENDERER_MANIFESTS[11]).toStrictEqual(REM_NHUNG_V1_MANIFEST);
+    expect(PRODUCTION_RENDERER_MANIFESTS[11]).not.toBe(REM_NHUNG_V1_MANIFEST);
     expect(isDeepFrozen(PRODUCTION_RENDERER_MANIFESTS)).toBe(true);
   });
 
@@ -215,7 +219,7 @@ describe("P27 — production manifest list and derived keys", () => {
     expect(PRODUCTION_RENDERER_KEYS).toStrictEqual(
       PRODUCTION_RENDERER_MANIFESTS.map((manifest) => manifest.compatibility.rendererKey),
     );
-    expect(PRODUCTION_RENDERER_KEYS).toStrictEqual([EE_KEY, VH_KEY, RM_KEY, OWS_KEY, VH2_KEY, OWS2_KEY, SD_KEY, SD2_KEY, HA_KEY, HA2_KEY, KV_KEY]);
+    expect(PRODUCTION_RENDERER_KEYS).toStrictEqual([EE_KEY, VH_KEY, RM_KEY, OWS_KEY, VH2_KEY, OWS2_KEY, SD_KEY, SD2_KEY, HA_KEY, HA2_KEY, KV_KEY, RN_KEY]);
     expect(Object.isFrozen(PRODUCTION_RENDERER_KEYS)).toBe(true);
   });
 

@@ -74,6 +74,8 @@ const HongAnV2 = dynamic(() => import("../wedding/hong-an/v2/hong-an-v2").then((
 
 const KhanVoanV1 = dynamic(() => import("../wedding/khan-voan/v1/khan-voan-v1").then((module) => module.KhanVoanV1));
 
+const RemNhungV1 = dynamic(() => import("../wedding/rem-nhung/v1/rem-nhung-v1").then((module) => module.RemNhungV1));
+
 /** P27 B: explicit, closed rendererKey → component table (RS-01: one literal dynamic import per key). */
 const PRODUCTION_RENDERER_COMPONENTS: ReadonlyMap<string, InvitationRendererComponentV1> = new Map<string, InvitationRendererComponentV1>([
   ["wedding.elegant-editorial.v1", ElegantEditorialV1],
@@ -87,6 +89,7 @@ const PRODUCTION_RENDERER_COMPONENTS: ReadonlyMap<string, InvitationRendererComp
   ["wedding.hong-an.v1", HongAnV1],
   ["wedding.hong-an.v2", HongAnV2],
   ["wedding.khan-voan.v1", KhanVoanV1],
+  ["wedding.rem-nhung.v1", RemNhungV1],
 ]);
 
 /** Fixed messages (docs/SECURITY.md): never a key or other manifest content. */

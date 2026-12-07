@@ -258,9 +258,9 @@ describe("E. migration 0053 — placement and the additive evidence columns", ()
     const names = readdirSync(MIGRATIONS).sort();
     // RSVP-P0-03's 0056 is now the head, then RSVP-P0-02's 0055; 0053 still follows 0052 directly.
     expect(names.at(-1)).toBe("20260911041216_0056_generic_rsvp_response_key.sql");
-    expect(names.at(-2)).toBe("20260911041215_0055_rsvp_invitation_source.sql");
-    expect(names.at(-4)).toBe(M0053);
-    expect(names.at(-5)).toBe(M0052);
+    expect(names.at(-3)).toBe("20260911041215_0055_rsvp_invitation_source.sql");
+    expect(names.at(-5)).toBe(M0053);
+    expect(names.at(-6)).toBe(M0052);
     expect(names.filter((name) => /_0045_/.test(name))).toStrictEqual([]);
     expect(names.filter((name) => /_0053_/.test(name))).toStrictEqual([M0053]);
     expect(migration).toContain("AUTHORING ONLY — not applied.");

@@ -82,6 +82,8 @@ describe("RM-01 Romantic Minimal v1 renderer manifest", () => {
       "wedding.hong-an.v2",
       // Khăn Voan v1 is appended eleventh.
       "wedding.khan-voan.v1",
+      // Rèm Nhung v1 is appended twelfth.
+      "wedding.rem-nhung.v1",
     ]);
     expect(PRODUCTION_COMPATIBILITY_REGISTRY.lookupManifest(RM_KEY)).toStrictEqual(ROMANTIC_MINIMAL_V1_MANIFEST);
     expect(PRODUCTION_COMPATIBILITY_REGISTRY.lookupManifest(RM_KEY)).not.toBe(ROMANTIC_MINIMAL_V1_MANIFEST);

@@ -60,6 +60,9 @@ vi.mock("../../wedding/hong-an/v2/fonts", () => ({
 vi.mock("../../wedding/khan-voan/v1/fonts", () => ({
   KHAN_VOAN_V1_FONT_VARIABLES_CLASS_NAME: "kv-test-font-variables",
 }));
+vi.mock("../../wedding/rem-nhung/v1/fonts", () => ({
+  REM_NHUNG_V1_FONT_VARIABLES_CLASS_NAME: "rn-test-font-variables",
+}));
 vi.mock("../../wedding/hong-an/v1/fonts", () => ({
   HONG_AN_V1_FONT_VARIABLES_CLASS_NAME: "ha-test-font-variables",
 }));
@@ -80,6 +83,7 @@ const { SeDuyenV2 } = await import("../../wedding/se-duyen/v2/se-duyen-v2");
 const { HongAnV1 } = await import("../../wedding/hong-an/v1/hong-an-v1");
 const { HongAnV2 } = await import("../../wedding/hong-an/v2/hong-an-v2");
 const { KhanVoanV1 } = await import("../../wedding/khan-voan/v1/khan-voan-v1");
+const { RemNhungV1 } = await import("../../wedding/rem-nhung/v1/rem-nhung-v1");
 
 /**
  * RF-06B production binding registry (docs/DECISIONS.md "RF-06-0 …" P27 B,
@@ -103,6 +107,7 @@ const SD2_KEY = "wedding.se-duyen.v2";
 const HA_KEY = "wedding.hong-an.v1";
 const HA2_KEY = "wedding.hong-an.v2";
 const KV_KEY = "wedding.khan-voan.v1";
+const RN_KEY = "wedding.rem-nhung.v1";
 
 /** The real production key → component pairs (VH-01: two renderers; RM-02: three; OWS-01: four; VH-V2-01: five; OWS-V2-01: six; SD-V1: seven; SD-V2-01: eight; HA-INTEGRATION-01: nine). */
 function productionComponents(): Map<string, InvitationRendererComponentV1> {
@@ -118,6 +123,7 @@ function productionComponents(): Map<string, InvitationRendererComponentV1> {
     [HA_KEY, HongAnV1],
     [HA2_KEY, HongAnV2],
     [KV_KEY, KhanVoanV1],
+    [RN_KEY, RemNhungV1],
   ]);
 }
 
@@ -203,7 +209,7 @@ describe("key-set equality (P27)", () => {
 describe("Elegant Editorial binding", () => {
   it("wedding.elegant-editorial.v1 resolves to a deferred binding of exactly ElegantEditorialV1", async () => {
     // VH-01 generalization: the production key list is now exactly EE then VH (was EE only).
-    expect(PRODUCTION_RENDERER_KEYS).toStrictEqual([EE_KEY, VH_KEY, RM_KEY, OWS_KEY, VH2_KEY, OWS2_KEY, SD_KEY, SD2_KEY, HA_KEY, HA2_KEY, KV_KEY]);
+    expect(PRODUCTION_RENDERER_KEYS).toStrictEqual([EE_KEY, VH_KEY, RM_KEY, OWS_KEY, VH2_KEY, OWS2_KEY, SD_KEY, SD2_KEY, HA_KEY, HA2_KEY, KV_KEY, RN_KEY]);
     const bound = resolveInvitationRendererComponent(PRODUCTION_RENDERER_BINDING_REGISTRY, "wedding.elegant-editorial.v1");
     expect(isDeferred(bound)).toBe(true);
     expect(await lazyMarkup(bound, "COMMON")).toBe(directMarkup(ElegantEditorialV1, "COMMON"));

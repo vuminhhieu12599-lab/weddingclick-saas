@@ -8,6 +8,7 @@ import { HONG_AN_V2_MANIFEST } from "../wedding/hong-an/v2/manifest";
 import { KHAN_VOAN_V1_MANIFEST } from "../wedding/khan-voan/v1/manifest";
 import { OUR_WEDDING_STORY_V1_MANIFEST } from "../wedding/our-wedding-story/v1/manifest";
 import { OUR_WEDDING_STORY_V2_MANIFEST } from "../wedding/our-wedding-story/v2/manifest";
+import { REM_NHUNG_V1_MANIFEST } from "../wedding/rem-nhung/v1/manifest";
 import { ROMANTIC_MINIMAL_V1_MANIFEST } from "../wedding/romantic-minimal/v1/manifest";
 import { SE_DUYEN_V1_MANIFEST } from "../wedding/se-duyen/v1/manifest";
 import { SE_DUYEN_V2_MANIFEST } from "../wedding/se-duyen/v2/manifest";
@@ -90,6 +91,7 @@ export const PRODUCTION_RENDERER_MANIFESTS: readonly RendererProductionManifestV
     HONG_AN_V1_MANIFEST,
     HONG_AN_V2_MANIFEST,
     KHAN_VOAN_V1_MANIFEST,
+    REM_NHUNG_V1_MANIFEST,
   ]);
 
 /**

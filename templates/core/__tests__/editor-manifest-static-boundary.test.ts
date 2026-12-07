@@ -34,9 +34,11 @@ const HA_EDITOR = "templates/editor/wedding/hong-an-v1.ts";
 const HA2_EDITOR = "templates/editor/wedding/hong-an-v2.ts";
 // Khăn Voan v1 editor manifest, registered eleventh.
 const KV_EDITOR = "templates/editor/wedding/khan-voan-v1.ts";
-const TE02_FILES = [EDITOR_MANIFEST, PRODUCTION_EDITOR_MANIFESTS, EE_EDITOR, VH_EDITOR, RM_EDITOR, OWS_EDITOR, VH2_EDITOR, OWS2_EDITOR, SD_EDITOR, HA_EDITOR, HA2_EDITOR, KV_EDITOR] as const;
+// Rèm Nhung v1 editor manifest, registered twelfth.
+const RN_EDITOR = "templates/editor/wedding/rem-nhung-v1.ts";
+const TE02_FILES = [EDITOR_MANIFEST, PRODUCTION_EDITOR_MANIFESTS, EE_EDITOR, VH_EDITOR, RM_EDITOR, OWS_EDITOR, VH2_EDITOR, OWS2_EDITOR, SD_EDITOR, HA_EDITOR, HA2_EDITOR, KV_EDITOR, RN_EDITOR] as const;
 /** The editor manifests the production list registers, in its order. */
-const TE02_REGISTERED_EDITORS = [EE_EDITOR, VH_EDITOR, RM_EDITOR, OWS_EDITOR, VH2_EDITOR, OWS2_EDITOR, SD_EDITOR, HA_EDITOR, HA2_EDITOR, KV_EDITOR] as const;
+const TE02_REGISTERED_EDITORS = [EE_EDITOR, VH_EDITOR, RM_EDITOR, OWS_EDITOR, VH2_EDITOR, OWS2_EDITOR, SD_EDITOR, HA_EDITOR, HA2_EDITOR, KV_EDITOR, RN_EDITOR] as const;
 
 /** Exact import allowlist per file, as repository-relative module paths (no extension). */
 const ALLOWED_IMPORTS: Readonly<Record<(typeof TE02_FILES)[number], readonly string[]>> = {
@@ -53,6 +55,7 @@ const ALLOWED_IMPORTS: Readonly<Record<(typeof TE02_FILES)[number], readonly str
     "templates/editor/wedding/hong-an-v1",
     "templates/editor/wedding/hong-an-v2",
     "templates/editor/wedding/khan-voan-v1",
+    "templates/editor/wedding/rem-nhung-v1",
     "templates/core/editor-manifest",
     "templates/core/production-renderer-manifests",
     "templates/core/renderer-manifest",
@@ -67,6 +70,7 @@ const ALLOWED_IMPORTS: Readonly<Record<(typeof TE02_FILES)[number], readonly str
   [HA_EDITOR]: ["templates/core/editor-manifest"],
   [HA2_EDITOR]: ["templates/core/editor-manifest"],
   [KV_EDITOR]: ["templates/core/editor-manifest"],
+  [RN_EDITOR]: ["templates/core/editor-manifest"],
 };
 
 const FORBIDDEN: readonly [string, RegExp][] = [
@@ -133,12 +137,12 @@ describe("TE-02 editor-manifest static boundary", () => {
     }
   });
 
-  it("templates/editor/** contains exactly the eleven registered editor manifests", () => {
+  it("templates/editor/** contains exactly the registered editor manifests", () => {
     const files = readdirSync(join(REPO_ROOT, "templates", "editor"), { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())
       .map((entry) => toPosix(relative(REPO_ROOT, join(entry.parentPath, entry.name))))
       .sort();
-    expect(files).toStrictEqual([EE_EDITOR, HA_EDITOR, HA2_EDITOR, KV_EDITOR, OWS_EDITOR, OWS2_EDITOR, RM_EDITOR, SD_EDITOR, SD2_EDITOR, VH_EDITOR, VH2_EDITOR]);
+    expect(files).toStrictEqual([EE_EDITOR, HA_EDITOR, HA2_EDITOR, KV_EDITOR, OWS_EDITOR, OWS2_EDITOR, RN_EDITOR, RM_EDITOR, SD_EDITOR, SD2_EDITOR, VH_EDITOR, VH2_EDITOR]);
   });
 
   // SD-V1: the Se Duyên editor manifest is now the seventh registered one.
@@ -168,6 +172,7 @@ describe("TE-02 editor-manifest static boundary", () => {
       "templates/wedding/hong-an/v1",
       "templates/wedding/hong-an/v2",
       "templates/wedding/khan-voan/v1",
+      "templates/wedding/rem-nhung/v1",
     ]) {
       const names = readdirSync(join(REPO_ROOT, dir), { recursive: true }).map(String);
       expect(names.some((name) => /editor-manifest/.test(name)), dir).toBe(false);
@@ -200,7 +205,7 @@ describe("TE-02 editor-manifest static boundary", () => {
   it("the production editor list is explicit and in production renderer order", () => {
     const code = stripComments(readRepoFile(PRODUCTION_EDITOR_MANIFESTS));
     expect(code).toMatch(
-      /\[\s*ELEGANT_EDITORIAL_V1_EDITOR_MANIFEST,\s*VIETNAMESE_HERITAGE_V1_EDITOR_MANIFEST,\s*ROMANTIC_MINIMAL_V1_EDITOR_MANIFEST,\s*OUR_WEDDING_STORY_V1_EDITOR_MANIFEST,\s*VIETNAMESE_HERITAGE_V2_EDITOR_MANIFEST,\s*OUR_WEDDING_STORY_V2_EDITOR_MANIFEST,\s*SE_DUYEN_V1_EDITOR_MANIFEST,\s*SE_DUYEN_V2_EDITOR_MANIFEST,\s*HONG_AN_V1_EDITOR_MANIFEST,\s*HONG_AN_V2_EDITOR_MANIFEST,\s*KHAN_VOAN_V1_EDITOR_MANIFEST,\s*\]/,
+      /\[\s*ELEGANT_EDITORIAL_V1_EDITOR_MANIFEST,\s*VIETNAMESE_HERITAGE_V1_EDITOR_MANIFEST,\s*ROMANTIC_MINIMAL_V1_EDITOR_MANIFEST,\s*OUR_WEDDING_STORY_V1_EDITOR_MANIFEST,\s*VIETNAMESE_HERITAGE_V2_EDITOR_MANIFEST,\s*OUR_WEDDING_STORY_V2_EDITOR_MANIFEST,\s*SE_DUYEN_V1_EDITOR_MANIFEST,\s*SE_DUYEN_V2_EDITOR_MANIFEST,\s*HONG_AN_V1_EDITOR_MANIFEST,\s*HONG_AN_V2_EDITOR_MANIFEST,\s*KHAN_VOAN_V1_EDITOR_MANIFEST,\s*REM_NHUNG_V1_EDITOR_MANIFEST,\s*\]/,
     );
     expect(/["'`]wedding\.[\w-]+\.v\d+/.test(code)).toBe(false);
   });
