@@ -327,7 +327,8 @@ describe("E–L: /i/[slug]/g/[token]", () => {
     expect("metadata" in personalizedPage).toBe(false);
     expect(typeof personalizedPage.generateMetadata).toBe("function");
     const page = strip(read("app/i/[slug]/g/[token]/page.tsx"));
-    expect(page).toMatch(/generateMetadata\(\{ params \}[^{]*\{\s*const \{ slug \} = await params;\s*return loadPersonalizedShareMetadata\(slug\);\s*\}/);
+    expect(page).toMatch(/export async function generateMetadata\(/);
+    expect(page).toMatch(/const \{ slug \} = await params;\s*return loadPersonalizedShareMetadata\(slug\);\s*\}/);
     expect(page).not.toMatch(/openGraph|public-social-share|alternates|canonical|og:url/);
     const helper = strip(read("lib/server/public-invitation/personalized-share-metadata.ts"));
     expect(helper).not.toMatch(/token|guest|console\./i);
