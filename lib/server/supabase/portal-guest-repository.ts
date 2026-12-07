@@ -311,6 +311,37 @@ export function getServiceRolePortalGuestLinkGateway(): PortalGuestLinkGateway {
       }
     },
 
+    async getInvitationSlug(client, projectId, variant) {
+      pinned(client, projectId);
+      const supabase = createServiceRoleSupabaseClient();
+      const invitation = await supabase
+        .from("project_invitations")
+        .select("id, public_slug, published_version_id")
+        .eq("project_id", projectId)
+        .eq("variant", variant)
+        .maybeSingle();
+      if (invitation.error) fail();
+      if (invitation.data === null || invitation.data.published_version_id === null) return null;
+      const { id, public_slug: slug, published_version_id: versionId } = invitation.data;
+      if (typeof slug !== "string" || slug.length === 0 || typeof versionId !== "string") fail();
+
+      const version = await supabase
+        .from("invitation_versions")
+        .select("id, invitation_id, project_id, version_type")
+        .eq("id", versionId)
+        .maybeSingle();
+      if (version.error) fail();
+      if (
+        version.data === null ||
+        version.data.invitation_id !== id ||
+        version.data.project_id !== projectId ||
+        version.data.version_type !== "PUBLISHED"
+      ) {
+        fail();
+      }
+      return slug;
+    },
+
     async replaceGuestToken(client, params) {
       pinned(client, params.projectId);
       if (!isValidUuid(params.guestId) || params.tokenHash.length !== 32) fail();

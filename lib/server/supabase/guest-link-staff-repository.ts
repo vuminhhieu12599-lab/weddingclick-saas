@@ -99,6 +99,25 @@ export const supabaseGuestLinkStaffGateway: GuestLinkGateway<SupabaseClient> = {
     }
   },
 
+  async getInvitationSlug(client, projectId, variant) {
+    const { data, error } = await client
+      .from("project_invitations")
+      .select("public_slug")
+      .eq("project_id", projectId)
+      .eq("variant", variant)
+      .maybeSingle();
+    if (error) {
+      throw new Error("Failed to load invitation");
+    }
+    if (data === null) {
+      return null;
+    }
+    if (typeof data.public_slug !== "string" || data.public_slug.length === 0) {
+      throw new Error("Failed to load invitation");
+    }
+    return data.public_slug;
+  },
+
   async replaceGuestToken(client, params) {
     const base = client
       .from("guests")
