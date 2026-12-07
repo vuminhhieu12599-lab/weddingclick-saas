@@ -1,5 +1,6 @@
 import { isValidRsvpSubmitInputV1, type RsvpSubmitInputV1 } from "../../invitation-rendering/rsvp-capability";
-import { hashAccessToken, isValidRawAccessTokenShape } from "../auth/access-token-crypto";
+import { hashAccessToken } from "../auth/access-token-crypto";
+import { isValidGuestCredential } from "../guest-links/named-guest-link";
 import { ApiError } from "../errors/api-error";
 import type { PublicGuestRsvpGateway } from "../public-guest/public-guest-types";
 import { isWellFormedPublicSlug } from "../public-invitation/load-public-invitation";
@@ -95,7 +96,7 @@ export async function submitPublicRsvp(body: unknown, deps: SubmitPublicRsvpDepe
   };
   if (personalized) {
     const { guestToken } = body;
-    if (typeof guestToken !== "string" || !isValidRawAccessTokenShape(guestToken)) {
+    if (typeof guestToken !== "string" || !isValidGuestCredential(guestToken)) {
       throw new ApiError("NOT_FOUND", "Invitation not found");
     }
     if (deps.guestRsvps === undefined) {

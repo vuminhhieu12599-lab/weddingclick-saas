@@ -1,8 +1,9 @@
 import { resolveGuestInvitationVariant } from "../../domain";
-import { generateAccessToken } from "../auth/access-token-crypto";
+import { generateAccessToken, hashAccessToken } from "../auth/access-token-crypto";
 import { ApiError } from "../errors/api-error";
 import { isValidUuid } from "../validation/uuid";
 import { buildPersonalizedInvitationPath } from "./guest-link-path";
+import { buildNamedGuestInvitationPath, guestNameSlug, guestNameSlugCandidate, namedGuestCredential } from "./named-guest-link";
 import { GUEST_LINK_ACTIONS, type GuestLinkAction, type GuestLinkGateway, type IssuedGuestLink } from "./guest-link-types";
 
 /**
@@ -88,6 +89,35 @@ export async function issueGuestLink<TClient>(
     throw new ApiError("INVARIANT", "Project has no invitation for the guest variant");
   }
 
+  const displayName = target.displayName?.trim() ?? "";
+  if (displayName.length > 0) {
+    // Named link (owner 2026-12-07): the path reads like the guest's name; namesakes get -2, -3, …
+    const alias = gateway.getInvitationAlias === undefined ? null : await gateway.getInvitationAlias(client, rawProjectId, variant);
+    const nameSlug = guestNameSlug(displayName);
+    for (let attempt = 1; attempt <= 50; attempt += 1) {
+      const candidate = guestNameSlugCandidate(nameSlug, attempt);
+      const outcome = await gateway.replaceGuestToken(client, {
+        projectId: rawProjectId,
+        guestId: rawGuestId,
+        expectIssued,
+        expectedInvitationVariant: target.invitationVariant,
+        tokenHash: hashAccessToken(namedGuestCredential(slug, candidate)),
+        tokenHint: candidate.slice(-8),
+      });
+      if (outcome === "DUPLICATE_TOKEN") continue;
+      if (!outcome) {
+        throw new ApiError("CONFLICT", "Guest link changed concurrently; reload and retry");
+      }
+      return {
+        guestId: rawGuestId,
+        projectId: rawProjectId,
+        invitationVariant: variant,
+        invitationPath: buildNamedGuestInvitationPath(alias ?? slug, candidate),
+      };
+    }
+    throw new ApiError("CONFLICT", "Too many guests share this name; rename the guest and retry");
+  }
+
   const generated = generateAccessToken();
   const replaced = await gateway.replaceGuestToken(client, {
     projectId: rawProjectId,
@@ -97,7 +127,7 @@ export async function issueGuestLink<TClient>(
     tokenHash: generated.tokenHash,
     tokenHint: generated.tokenHint,
   });
-  if (!replaced) {
+  if (replaced !== true) {
     throw new ApiError("CONFLICT", "Guest link changed concurrently; reload and retry");
   }
 
