@@ -219,7 +219,7 @@ describe("service_role containment + public route (Task 032A)", () => {
     // Task 033B1 compatibility addition: the personalized /i/[slug]/g/[token] wiring reuses these page dependencies.
     expect([...importersOf("public-invitation-supabase")].sort()).toEqual(
       // Owner 2026-12-07: the slug-only personalized share helper (Rèm Nhung link preview) reads the same public publication.
-      [PAGE, "app/i/[slug]/og-image/route.ts", "lib/server/public-guest/public-guest-supabase.ts", "lib/server/public-invitation/personalized-share-metadata.ts"].sort(),
+      [PAGE, "app/i/[slug]/og-image/route.ts", "app/i/[slug]/[guest]/page.tsx", "lib/server/public-guest/public-guest-supabase.ts", "lib/server/public-invitation/personalized-share-metadata.ts"].sort(),
     );
   });
 

@@ -71,50 +71,32 @@ export const supabaseGuestLinkStaffGateway: GuestLinkGateway<SupabaseClient> = {
   },
 
   async getInvitationAlias(client, projectId, variant) {
-    const { data: invitation, error } = await client
-      .from("project_invitations")
-      .select("id")
-      .eq("project_id", projectId)
-      .eq("variant", variant)
-      .maybeSingle();
-    if (error) {
-      throw new Error("Failed to load invitation");
-    }
-    if (invitation === null || typeof invitation.id !== "string") {
+    // The alias only prettifies the path: any failure falls back to the canonical slug.
+    try {
+      const { data: invitation, error } = await client
+        .from("project_invitations")
+        .select("id")
+        .eq("project_id", projectId)
+        .eq("variant", variant)
+        .maybeSingle();
+      if (error || invitation === null || typeof invitation.id !== "string") {
+        return null;
+      }
+      const { data, error: aliasError } = await client
+        .from("invitation_public_aliases")
+        .select("alias")
+        .eq("project_id", projectId)
+        .eq("invitation_id", invitation.id)
+        .order("created_at", { ascending: true })
+        .limit(1);
+      if (aliasError || !Array.isArray(data)) {
+        return null;
+      }
+      const value: unknown = data[0]?.alias;
+      return typeof value === "string" && value.length > 0 ? value : null;
+    } catch {
       return null;
     }
-    const { data, error: aliasError } = await client
-      .from("invitation_public_aliases")
-      .select("alias")
-      .eq("project_id", projectId)
-      .eq("invitation_id", invitation.id)
-      .order("created_at", { ascending: true })
-      .limit(1);
-    // The alias only prettifies the path; when it cannot be read the canonical slug is used.
-    if (aliasError || !Array.isArray(data)) {
-      return null;
-    }
-    const value: unknown = data[0]?.alias;
-    return typeof value === "string" && value.length > 0 ? value : null;
-  },
-
-  async getInvitationSlug(client, projectId, variant) {
-    const { data, error } = await client
-      .from("project_invitations")
-      .select("public_slug")
-      .eq("project_id", projectId)
-      .eq("variant", variant)
-      .maybeSingle();
-    if (error) {
-      throw new Error("Failed to load invitation");
-    }
-    if (data === null) {
-      return null;
-    }
-    if (typeof data.public_slug !== "string" || data.public_slug.length === 0) {
-      throw new Error("Failed to load invitation");
-    }
-    return data.public_slug;
   },
 
   async replaceGuestToken(client, params) {

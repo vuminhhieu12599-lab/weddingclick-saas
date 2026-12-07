@@ -291,51 +291,24 @@ export function getServiceRolePortalGuestLinkGateway(): PortalGuestLinkGateway {
 
     async getInvitationAlias(client, projectId, variant) {
       pinned(client, projectId);
-      const supabase = createServiceRoleSupabaseClient();
-      const invitation = await supabase.from("project_invitations").select("id").eq("project_id", projectId).eq("variant", variant).maybeSingle();
-      if (invitation.error) fail();
-      if (invitation.data === null || typeof invitation.data.id !== "string") return null;
-      const alias = await supabase
-        .from("invitation_public_aliases")
-        .select("alias")
-        .eq("project_id", projectId)
-        .eq("invitation_id", invitation.data.id)
-        .order("created_at", { ascending: true })
-        .limit(1);
-      if (alias.error || !Array.isArray(alias.data)) fail();
-      const value: unknown = alias.data[0]?.alias;
-      return typeof value === "string" && value.length > 0 ? value : null;
-    },
-
-    async getInvitationSlug(client, projectId, variant) {
-      pinned(client, projectId);
-      const supabase = createServiceRoleSupabaseClient();
-      const invitation = await supabase
-        .from("project_invitations")
-        .select("id, public_slug, published_version_id")
-        .eq("project_id", projectId)
-        .eq("variant", variant)
-        .maybeSingle();
-      if (invitation.error) fail();
-      if (invitation.data === null || invitation.data.published_version_id === null) return null;
-      const { id, public_slug: slug, published_version_id: versionId } = invitation.data;
-      if (typeof slug !== "string" || slug.length === 0 || typeof versionId !== "string") fail();
-
-      const version = await supabase
-        .from("invitation_versions")
-        .select("id, invitation_id, project_id, version_type")
-        .eq("id", versionId)
-        .maybeSingle();
-      if (version.error) fail();
-      if (
-        version.data === null ||
-        version.data.invitation_id !== id ||
-        version.data.project_id !== projectId ||
-        version.data.version_type !== "PUBLISHED"
-      ) {
-        fail();
+      // The alias only prettifies the path: any failure falls back to the canonical slug.
+      try {
+        const supabase = createServiceRoleSupabaseClient();
+        const invitation = await supabase.from("project_invitations").select("id").eq("project_id", projectId).eq("variant", variant).maybeSingle();
+        if (invitation.error || invitation.data === null || typeof invitation.data.id !== "string") return null;
+        const alias = await supabase
+          .from("invitation_public_aliases")
+          .select("alias")
+          .eq("project_id", projectId)
+          .eq("invitation_id", invitation.data.id)
+          .order("created_at", { ascending: true })
+          .limit(1);
+        if (alias.error || !Array.isArray(alias.data)) return null;
+        const value: unknown = alias.data[0]?.alias;
+        return typeof value === "string" && value.length > 0 ? value : null;
+      } catch {
+        return null;
       }
-      return slug;
     },
 
     async replaceGuestToken(client, params) {
