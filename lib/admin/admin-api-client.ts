@@ -1,6 +1,6 @@
 import type { ProjectEventSettingsRecord } from "../server/project-event-settings/project-event-settings-types";
 import type { AssignedInvitationAlias } from "../server/invitation-alias/invitation-alias-types";
-import type { InvitationVariant, MediaType, ProjectStatus, ServiceAddonCode, ServicePackageCode } from "../domain";
+import { maxBytesForMediaType, type InvitationVariant, type MediaType, type ProjectStatus, type ServiceAddonCode, type ServicePackageCode } from "../domain";
 import type {
   FinalizeMediaResult,
   ProjectMediaRecord,
@@ -616,6 +616,10 @@ export async function uploadProjectMedia(
 ): Promise<ProjectMediaRecord> {
   const token = await requireAccessToken();
   const { file } = await optimizeImageForUpload(mediaType, original);
+  // A large photographer original must come out under the stored-file limit; never send it as-is.
+  if (file.size > maxBytesForMediaType(mediaType)) {
+    throw new AdminApiError(0, `Không nén được ảnh xuống dưới ${Math.round(maxBytesForMediaType(mediaType) / (1024 * 1024))} MB. Hãy thử xuất lại ảnh dạng JPEG.`);
+  }
   // Image roles only: real natural dimensions drive orientation-aware layouts (never AUDIO).
   const dimensions = mediaType === "AUDIO" ? null : await readImageDimensions(file);
   const intent = await requestJson<UploadIntentResult>(projectPath(projectId, "media/upload-intent"), token, {

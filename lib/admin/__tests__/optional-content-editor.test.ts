@@ -101,7 +101,10 @@ describe("media roles", () => {
   it("validates files against the existing frozen MIME/size policy", () => {
     expect(validateMediaFile("GALLERY", { type: "image/webp", size: 1024 })).toBeNull();
     expect(validateMediaFile("GALLERY", { type: "image/gif", size: 1024 })).toMatch(/Định dạng/);
-    expect(validateMediaFile("COVER", { type: "image/jpeg", size: 11 * 1024 * 1024 })).toMatch(/10 MB/);
+    // Owner 2026-12-07: photo roles accept large originals (compressed in the browser); QR keeps 10 MB.
+    expect(validateMediaFile("COVER", { type: "image/jpeg", size: 28 * 1024 * 1024 })).toBeNull();
+    expect(validateMediaFile("COVER", { type: "image/jpeg", size: 51 * 1024 * 1024 })).toMatch(/50 MB/);
+    expect(validateMediaFile("QR_GROOM", { type: "image/png", size: 11 * 1024 * 1024 })).toMatch(/10 MB/);
     expect(validateMediaFile("AUDIO", { type: "audio/mpeg", size: 15 * 1024 * 1024 })).toBeNull();
     expect(validateMediaFile("AUDIO", { type: "image/png", size: 10 })).toMatch(/Định dạng/);
   });
