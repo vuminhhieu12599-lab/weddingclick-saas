@@ -101,16 +101,16 @@ describe("uploadProjectMedia with image optimization", () => {
     expect(uploaded.name).toBe("IMG_0420.webp");
     expect(signedUploads[0]).toMatchObject({ bucket: "project-media", storagePath: `${PROJECT_ID}/abc`, token: "signed-token" });
 
-    // Portrait stays portrait: EXIF orientation applied on decode, 1200 × 1600 drawn and finalized.
+    // Portrait stays portrait: EXIF orientation applied on decode, 1536 × 2048 drawn and finalized.
     expect(bitmapOptions.every((options) => JSON.stringify(options) === '{"imageOrientation":"from-image"}')).toBe(true);
-    expect(drawCalls[0].slice(1)).toEqual([0, 0, 1200, 1600]);
+    expect(drawCalls[0].slice(1)).toEqual([0, 0, 1536, 2048]);
     expect(calls[1].body).toEqual({
       mediaType: "GALLERY",
       storagePath: `${PROJECT_ID}/abc`,
       altText: null,
       sortOrder: 7,
-      width: 1200,
-      height: 1600,
+      width: 1536,
+      height: 2048,
     });
   });
 
