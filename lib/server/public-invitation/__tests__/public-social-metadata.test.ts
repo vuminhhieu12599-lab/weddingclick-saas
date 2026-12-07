@@ -26,7 +26,9 @@ vi.mock("../../supabase/service-role-client", () => ({
   }),
 }));
 
-const { buildPublicInvitationMetadata, PUBLIC_INVITATION_GENERIC_TITLE } = await import("../public-invitation-metadata");
+const { buildPersonalizedInvitationMetadata, buildPublicInvitationMetadata, PUBLIC_INVITATION_DESCRIPTION, PUBLIC_INVITATION_GENERIC_TITLE } = await import(
+  "../public-invitation-metadata"
+);
 const { getServiceRolePublicSocialShareCoverGateway, toSocialShareCoverReference } = await import(
   "../../supabase/public-social-share-repository"
 );
@@ -85,6 +87,40 @@ describe("metadata builder (A–D, H, I, L)", () => {
 
   it("F: unknown/unpublished/failed invitation → generic title only, noindex, no project data", () => {
     expect(buildPublicInvitationMetadata(null, null)).toEqual({ title: PUBLIC_INVITATION_GENERIC_TITLE, robots: { index: false, follow: false } });
+  });
+});
+
+describe("Rèm Nhung custom share line (owner 2026-12-07)", () => {
+  async function remNhung(variant: "COMMON" | "GROOM" | "BRIDE") {
+    const { viewModel } = await buildRendererFixture({ variant });
+    return { ...viewModel, template: { ...viewModel.template, rendererKey: "wedding.rem-nhung.v1" } };
+  }
+
+  it("other templates keep the generic description", async () => {
+    const { viewModel } = await buildRendererFixture({ variant: "GROOM" });
+    expect(buildPublicInvitationMetadata(viewModel, null).description).toBe(PUBLIC_INVITATION_DESCRIPTION);
+  });
+
+  it("Rèm Nhung names the rite, the couple in variant order and the canonical day", async () => {
+    for (const variant of ["GROOM", "BRIDE"] as const) {
+      const viewModel = await remNhung(variant);
+      const description = buildPublicInvitationMetadata(viewModel, null).description ?? "";
+      expect(description.startsWith(`Trân trọng kính mời bạn tới dự ${viewModel.ceremony.title} của ${viewModel.people.primary.name} & ${viewModel.people.secondary.name} · `)).toBe(true);
+      expect(description).toMatch(/· \d{2}:\d{2} (Thứ (Hai|Ba|Tư|Năm|Sáu|Bảy)|Chủ Nhật), \d{2}\/\d{2}\/\d{4}$/);
+    }
+  });
+
+  it("personalized URLs: fixed metadata except Rèm Nhung, whose card never carries the guest", async () => {
+    const { viewModel } = await buildRendererFixture({ variant: "COMMON" });
+    const fixed = { title: PUBLIC_INVITATION_GENERIC_TITLE, robots: { index: false, follow: false }, referrer: "no-referrer" };
+    expect(buildPersonalizedInvitationMetadata(null, null)).toEqual(fixed);
+    expect(buildPersonalizedInvitationMetadata(viewModel, null)).toEqual(fixed);
+    const custom = { ...(await remNhung("GROOM")), guest: { displayName: "Anh Tuấn & gia đình" } };
+    const meta = buildPersonalizedInvitationMetadata(custom, { url: SIGNED, width: 1200, height: 630, altText: null });
+    expect(meta.referrer).toBe("no-referrer");
+    expect(meta.robots).toEqual({ index: false, follow: false });
+    expect(JSON.stringify(meta)).not.toContain("Anh Tuấn");
+    expect(meta.openGraph).toMatchObject({ images: [{ url: SIGNED }] });
   });
 });
 
@@ -186,7 +222,10 @@ describe("containment (G, J, K, M, N)", () => {
   it("repository → wiring → page only; repository does only the 0041 RPC + one createSignedUrl", () => {
     expect(importersOf("public-social-share-repository")).toEqual([WIRING]);
     // The page builds og:image; the og-image route serves the same cover from a stable URL.
-    expect([...importersOf("public-social-share-supabase")].sort()).toEqual(["app/i/[slug]/og-image/route.ts", PAGE].sort());
+    // Owner 2026-12-07: the slug-only personalized share helper builds the same card for Rèm Nhung.
+    expect([...importersOf("public-social-share-supabase")].sort()).toEqual(
+      ["app/i/[slug]/og-image/route.ts", PAGE, "lib/server/public-invitation/personalized-share-metadata.ts"].sort(),
+    );
     const repo = strip(read(REPOSITORY));
     expect([...repo.matchAll(/\.rpc\(\s*["']([a-z_]+)["']/g)].map((m) => m[1])).toEqual(["get_public_social_share_cover"]);
     expect(repo).not.toMatch(/\.from\(["']|createSignedUrls|\.list\(|\.upload\(|\.remove\(|\.move\(|\.copy\(|console\./);

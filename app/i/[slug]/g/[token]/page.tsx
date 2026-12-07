@@ -3,10 +3,7 @@ import { notFound } from "next/navigation";
 
 import { loadPersonalizedPublicInvitation } from "../../../../../lib/server/public-guest/load-personalized-public-invitation";
 import { createPersonalizedPublicInvitationPageDependencies } from "../../../../../lib/server/public-guest/public-guest-supabase";
-import {
-  PUBLIC_INVITATION_GENERIC_TITLE,
-  PUBLIC_INVITATION_ROBOTS,
-} from "../../../../../lib/server/public-invitation/public-invitation-metadata";
+import { loadPersonalizedShareMetadata } from "../../../../../lib/server/public-invitation/personalized-share-metadata";
 import type { PublicInvitationView } from "../../../../../lib/server/public-invitation/public-invitation-types";
 import { PublicInvitationRenderer } from "../../public-invitation-renderer";
 
@@ -14,17 +11,17 @@ import { PublicInvitationRenderer } from "../../public-invitation-renderer";
 export const dynamic = "force-dynamic";
 
 /**
- * Task 033B1 — personalized URLs carry a credential, so their metadata is
- * fixed and request-independent: the generic title, `noindex`, and
- * `no-referrer` so the token path is never sent to third-party hosts. No
- * Open Graph, no guest name, no token, no `og:url`/canonical. Task 032B's
- * /i/[slug] metadata is unchanged.
+ * Task 033B1 — personalized URLs carry a credential, so their metadata never
+ * depends on the token: the generic title, `noindex`, and `no-referrer` so
+ * the token path is never sent to third-party hosts. No guest name, no
+ * token, no `og:url`/canonical. Owner ruling 2026-12-07: for the one
+ * custom-share template the preview card is the slug's public card (couple,
+ * rite, day, social cover), resolved from `slug` alone.
  */
-export const metadata: Metadata = {
-  title: PUBLIC_INVITATION_GENERIC_TITLE,
-  robots: { ...PUBLIC_INVITATION_ROBOTS },
-  referrer: "no-referrer",
-};
+export async function generateMetadata({ params }: { params: Promise<{ slug: string; token: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  return loadPersonalizedShareMetadata(slug);
+}
 
 function PersonalizedInvitationUnavailable() {
   return (

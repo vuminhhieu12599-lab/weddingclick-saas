@@ -323,12 +323,15 @@ describe("E–L: /i/[slug]/g/[token]", () => {
     expect(page).toMatch(/export const dynamic = "force-dynamic"/);
   });
 
-  it("L: personalized metadata is fixed: generic title, noindex, no-referrer, no Open Graph / guest name / token / og:url", () => {
-    const meta = personalizedPage.metadata;
-    expect(meta).toEqual({ title: "Thiệp cưới — WeddingClick", robots: { index: false, follow: false }, referrer: "no-referrer" });
-    expect("generateMetadata" in personalizedPage).toBe(false);
+  it("L: personalized metadata never reads the token: slug-only helper, fixed generic metadata unless the custom-share template", () => {
+    expect("metadata" in personalizedPage).toBe(false);
+    expect(typeof personalizedPage.generateMetadata).toBe("function");
     const page = strip(read("app/i/[slug]/g/[token]/page.tsx"));
+    expect(page).toMatch(/generateMetadata\(\{ params \}[^{]*\{\s*const \{ slug \} = await params;\s*return loadPersonalizedShareMetadata\(slug\);\s*\}/);
     expect(page).not.toMatch(/openGraph|public-social-share|alternates|canonical|og:url/);
+    const helper = strip(read("lib/server/public-invitation/personalized-share-metadata.ts"));
+    expect(helper).not.toMatch(/token|guest|console\./i);
+    expect(helper).toMatch(/export async function loadPersonalizedShareMetadata\(segment: string\)/);
   });
 
   it("toPublicGuest accepts only { displayName } or null", () => {

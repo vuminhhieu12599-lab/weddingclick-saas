@@ -4351,9 +4351,11 @@ describe("Rèm Nhung v1 files", () => {
     expect(/["']use (client|server)["']|\bReact\b|next\/|\.css["']/.test(codeOf(`${RN1}/manifest.ts`))).toBe(false);
   });
 
-  it("the renderer key literal appears only in its two manifests, the binding table and the person-bound slot exception", () => {
+  it("the renderer key literal appears only in its two manifests, the binding table, the person-bound slot exception and the custom share line", () => {
     const withLiteral = productionSources().filter((file) => /["'`]wedding\.rem-nhung\.v1["'`]/.test(codeOf(file)));
-    expect(withLiteral.sort()).toStrictEqual([`${RN1}/manifest.ts`, RN1_EDITOR_FILE, BINDINGS_MODULE, "templates/core/editor-manifest.ts"].sort());
+    expect(withLiteral.sort()).toStrictEqual(
+      [`${RN1}/manifest.ts`, RN1_EDITOR_FILE, BINDINGS_MODULE, "templates/core/editor-manifest.ts", "lib/server/public-invitation/public-invitation-metadata.ts"].sort(),
+    );
   });
 
   it("only the binding module loads the root, lazily; only fonts touch next/font; no file names an external asset", () => {
