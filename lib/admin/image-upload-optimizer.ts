@@ -11,17 +11,21 @@ import { maxBytesForMediaType, type MediaType } from "../domain";
  * - Allowlisted photo roles only. AUDIO and every QR role are never touched
  *   (lossy re-encoding can make a bank QR unscannable); a future role is not
  *   optimized until it is deliberately added here.
- * - Long edge capped at 1600 px (≈3.3× the ≈480 CSS px editorial column),
- *   aspect ratio preserved, never cropped, never upscaled.
+ * - Long edge capped at 2048 px (sharp on 3× phone screens, full-screen
+ *   covers included; owner 2026-12-07 raised it from 1600), aspect ratio
+ *   preserved, never cropped, never upscaled.
  * - Decoded with EXIF orientation applied, so output pixels match the
  *   displayed orientation (the WebP output carries no EXIF to re-rotate it).
  * - Encoded as WebP at quality 0.86; transparency is kept (no background fill).
- * - Fast path: a file already within 1600 px AND at most 600 KiB is kept as-is.
+ * - Fast path: a file already within 2048 px AND at most 600 KiB is kept as-is.
  * - Keep-original rule: the WebP is used only when it is strictly smaller.
  * - Any decode/encode failure, or a browser that silently encodes another
  *   format, falls back to the original file.
- * - Originals over the existing per-role byte limit are not optimized, so the
- *   10 MiB source policy is never bypassed by shrinking first.
+ * - Large originals (owner 2026-12-07): a photographer's original up to
+ *   50 MiB is accepted as a SOURCE for photo roles and always re-encoded; the
+ *   uploaded file must still fit the 10 MiB stored-file policy, which the
+ *   server keeps enforcing at upload-intent and finalize. A large original
+ *   that cannot be shrunk under it is reported, never uploaded as-is.
  */
 
 export const OPTIMIZED_IMAGE_MEDIA_TYPES = [
@@ -39,10 +43,17 @@ export const OPTIMIZED_IMAGE_MEDIA_TYPES = [
 /** Explicitly never lossy-optimized, whatever the caller. */
 export const NEVER_OPTIMIZED_MEDIA_TYPES = ["AUDIO", "QR_GROOM", "QR_BRIDE", "QR_COMMON"] as const satisfies readonly MediaType[];
 
-export const OPTIMIZED_MAX_LONG_EDGE = 1600;
+export const OPTIMIZED_MAX_LONG_EDGE = 2048;
 export const OPTIMIZED_WEBP_QUALITY = 0.86;
 export const OPTIMIZED_OUTPUT_MIME_TYPE = "image/webp";
 export const SMALL_FILE_FAST_PATH_MAX_BYTES = 600 * 1024;
+/** Largest original accepted as a source for photo roles; the stored file still obeys the per-role limit. */
+export const PHOTO_SOURCE_MAX_BYTES = 50 * 1024 * 1024;
+
+/** The client-side source limit: photo roles accept large originals (they are always re-encoded), others keep the stored limit. */
+export function maxSourceBytesForMediaType(mediaType: MediaType): number {
+  return isOptimizableImageMediaType(mediaType) ? PHOTO_SOURCE_MAX_BYTES : maxBytesForMediaType(mediaType);
+}
 
 /** Source formats the optimizer will decode — the existing approved image MIME types. */
 const OPTIMIZABLE_SOURCE_MIME_TYPES: readonly string[] = ["image/jpeg", "image/png", "image/webp"];
@@ -181,7 +192,7 @@ export async function optimizeImageForUpload(
   if (
     !isOptimizableImageMediaType(mediaType) ||
     !OPTIMIZABLE_SOURCE_MIME_TYPES.includes(original.type) ||
-    original.size > maxBytesForMediaType(mediaType)
+    original.size > PHOTO_SOURCE_MAX_BYTES
   ) {
     return { file: original, outcome: "NOT_ELIGIBLE" };
   }

@@ -13,6 +13,7 @@ import {
   isOptimizableImageMediaType,
   isOptimizedBlobAcceptable,
   isSmallFileFastPath,
+  maxSourceBytesForMediaType,
   optimizeImageForUpload,
   optimizedDimensions,
   webpFileName,
@@ -77,18 +78,18 @@ describe("role policy", () => {
 });
 
 describe("optimizedDimensions", () => {
-  it("landscape > 1600 scales to a 1600 long edge with the ratio preserved", () => {
-    expect(optimizedDimensions({ width: 4032, height: 3024 })).toEqual({ width: 1600, height: 1200 });
-    expect(optimizedDimensions({ width: 6000, height: 2000 })).toEqual({ width: 1600, height: 533 });
+  it("landscape > 2048 scales to a 2048 long edge with the ratio preserved", () => {
+    expect(optimizedDimensions({ width: 4032, height: 3024 })).toEqual({ width: 2048, height: 1536 });
+    expect(optimizedDimensions({ width: 6000, height: 2000 })).toEqual({ width: 2048, height: 683 });
   });
 
-  it("portrait > 1600 scales on its height", () => {
-    expect(optimizedDimensions({ width: 3024, height: 4032 })).toEqual({ width: 1200, height: 1600 });
-    expect(optimizedDimensions({ width: 1080, height: 1920 })).toEqual({ width: 900, height: 1600 });
+  it("portrait > 2048 scales on its height", () => {
+    expect(optimizedDimensions({ width: 3024, height: 4032 })).toEqual({ width: 1536, height: 2048 });
+    expect(optimizedDimensions({ width: 1080, height: 2400 })).toEqual({ width: 922, height: 2048 });
   });
 
-  it("square scales to 1600 × 1600", () => {
-    expect(optimizedDimensions({ width: 3000, height: 3000 })).toEqual({ width: 1600, height: 1600 });
+  it("square scales to 2048 × 2048", () => {
+    expect(optimizedDimensions({ width: 3000, height: 3000 })).toEqual({ width: 2048, height: 2048 });
   });
 
   it("never upscales an image already within the ceiling", () => {
@@ -97,16 +98,16 @@ describe("optimizedDimensions", () => {
   });
 
   it("never collapses an extreme panorama below 1 px", () => {
-    expect(optimizedDimensions({ width: 20000, height: 5 })).toEqual({ width: 1600, height: 1 });
+    expect(optimizedDimensions({ width: 20000, height: 5 })).toEqual({ width: 2048, height: 1 });
   });
 });
 
 describe("pure decisions", () => {
-  it("small-file fast path needs both ≤ 1600 px and ≤ 600 KiB", () => {
+  it("small-file fast path needs both ≤ 2048 px and ≤ 600 KiB", () => {
     expect(SMALL_FILE_FAST_PATH_MAX_BYTES).toBe(600 * 1024);
     expect(isSmallFileFastPath({ width: 1600, height: 1200 }, 600 * 1024)).toBe(true);
     expect(isSmallFileFastPath({ width: 1600, height: 1200 }, 600 * 1024 + 1)).toBe(false);
-    expect(isSmallFileFastPath({ width: 1601, height: 1200 }, 100 * 1024)).toBe(false);
+    expect(isSmallFileFastPath({ width: 2049, height: 1200 }, 100 * 1024)).toBe(false);
   });
 
   it("an optimized blob is acceptable only when it is a non-empty WebP strictly smaller than the original", () => {
@@ -127,7 +128,7 @@ describe("pure decisions", () => {
 });
 
 describe("optimizeImageForUpload", () => {
-  it("re-encodes a large photo to a smaller 1600 px WebP at quality 0.86", async () => {
+  it("re-encodes a large photo to a smaller 2048 px WebP at quality 0.86", async () => {
     const original = imageFile("IMG_0001.jpeg", "image/jpeg", 4.8 * MB);
     const { codec, release, encodeCalls } = fakeCodec({ width: 3024, height: 4032 }, { encodedBytes: 420_000 });
     const result = await optimizeImageForUpload("GALLERY", original, codec);
@@ -137,7 +138,7 @@ describe("optimizeImageForUpload", () => {
     expect(result.file.name).toBe("IMG_0001.webp");
     expect(result.file.lastModified).toBe(original.lastModified);
     expect(encodeCalls).toEqual([
-      { size: { width: 1200, height: 1600 }, mimeType: "image/webp", quality: OPTIMIZED_WEBP_QUALITY },
+      { size: { width: 1536, height: 2048 }, mimeType: "image/webp", quality: OPTIMIZED_WEBP_QUALITY },
     ]);
     expect(release).toHaveBeenCalledTimes(1);
   });
@@ -206,11 +207,34 @@ describe("optimizeImageForUpload", () => {
     expect(release).toHaveBeenCalledTimes(1);
   });
 
-  it("never optimizes an original over the 10 MiB source policy (no bypass by shrinking first)", async () => {
-    const original = imageFile("huge.jpg", "image/jpeg", 10 * MB + 1);
+  it("re-encodes a photographer original over 10 MiB (up to 50 MiB) into a small WebP", async () => {
+    const original = imageFile("DSC_0001.jpg", "image/jpeg", 28 * MB);
+    const { codec, encodeCalls } = fakeCodec({ width: 8256, height: 5504 }, { encodedBytes: 900_000 });
+    const result = await optimizeImageForUpload("GALLERY", original, codec);
+    expect(result.outcome).toBe("OPTIMIZED");
+    expect(result.file.size).toBe(900_000);
+    expect(encodeCalls[0].size).toEqual({ width: 2048, height: 1365 });
+  });
+
+  it("never decodes an original over the 50 MiB source limit", async () => {
+    const original = imageFile("huge.jpg", "image/jpeg", 50 * MB + 1);
     const { codec } = fakeCodec({ width: 8000, height: 6000 });
     expect(await optimizeImageForUpload("GALLERY", original, codec)).toEqual({ file: original, outcome: "NOT_ELIGIBLE" });
     expect(codec.decode).not.toHaveBeenCalled();
+  });
+
+  it("photo roles accept 50 MiB sources; QR and audio keep their stored limits", () => {
+    expect(maxSourceBytesForMediaType("COVER")).toBe(50 * MB);
+    expect(maxSourceBytesForMediaType("PHOTO")).toBe(50 * MB);
+    expect(maxSourceBytesForMediaType("QR_GROOM")).toBe(10 * MB);
+    expect(maxSourceBytesForMediaType("AUDIO")).toBe(20 * MB);
+  });
+
+  it("uploadProjectMedia refuses a file still over the stored limit after optimization", () => {
+    const client = readFileSync(join(__dirname, "..", "admin-api-client.ts"), "utf8");
+    const start = client.indexOf("export async function uploadProjectMedia");
+    const body = client.slice(start, client.indexOf("media/upload-intent", start));
+    expect(body).toMatch(/if \(file\.size > maxBytesForMediaType\(mediaType\)\) \{\s*throw new AdminApiError/);
   });
 
   it("never decodes an unapproved source format (e.g. HEIC); existing validation still decides", async () => {
@@ -226,8 +250,8 @@ describe("optimizeImageForUpload", () => {
     expect(await optimizeImageForUpload("GALLERY", original)).toEqual({ file: original, outcome: "UNSUPPORTED_OR_FAILED" });
   });
 
-  it("documents the 1600 px ceiling", () => {
-    expect(OPTIMIZED_MAX_LONG_EDGE).toBe(1600);
+  it("documents the 2048 px ceiling", () => {
+    expect(OPTIMIZED_MAX_LONG_EDGE).toBe(2048);
   });
 });
 

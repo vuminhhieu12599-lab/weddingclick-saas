@@ -1,4 +1,5 @@
-import { allowedMimeTypesForMediaType, maxBytesForMediaType, type MediaType } from "../domain";
+import { allowedMimeTypesForMediaType, type MediaType } from "../domain";
+import { maxSourceBytesForMediaType } from "./image-upload-optimizer";
 import { classifyMediaOrientation } from "../invitation-rendering/media-orientation";
 import { DRESS_CODE_SWATCH_COLOR_PATTERN } from "../invitation-rendering/snapshot-payload-types";
 import type { ProjectMediaRecord } from "../server/media/media-types";
@@ -109,7 +110,8 @@ export function validateMediaFile(mediaType: MediaType, file: { type: string; si
   if (!allowed.includes(file.type)) {
     return `Định dạng không hỗ trợ. Cho phép: ${allowed.join(", ")}.`;
   }
-  const maxBytes = maxBytesForMediaType(mediaType);
+  // Photo roles accept large originals: they are compressed in the browser before upload.
+  const maxBytes = maxSourceBytesForMediaType(mediaType);
   if (file.size > maxBytes) {
     return `Tệp vượt quá ${Math.round(maxBytes / (1024 * 1024))} MB.`;
   }
