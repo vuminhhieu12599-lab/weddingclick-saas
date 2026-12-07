@@ -19,12 +19,12 @@ export function Thanks({ people, photo }: { people: InvitationViewModel["people"
         </h2>
         <p className={styles.thanksLine}>{COPY.line}</p>
         <p className={styles.thanksNames}>
-          {nameOf(people.primary)}
+          <span className={styles.name}>{nameOf(people.primary)}</span>
           <span className={styles.amp} aria-hidden="true">
             &amp;
           </span>
           <span className={styles.srOnly}> {REM_NHUNG_V1_COPY.a11y.and} </span>
-          {nameOf(people.secondary)}
+          <span className={styles.name}>{nameOf(people.secondary)}</span>
         </p>
       </div>
     </section>

@@ -61,6 +61,11 @@
   margin: 0 0.3em;
 }
 
+/* A couple name never breaks inside itself; a long pair breaks only around "&". */
+.name {
+  white-space: nowrap;
+}
+
 /* ---------- first screen: the opening scene behind the curtains ---------- */
 .hero {
   position: relative;
@@ -356,7 +361,7 @@
 
 .plaqueNames {
   margin: 8px 0 4px;
-  font: 400 30px/1.15 var(--rn-script), cursive;
+  font: 400 min(30px, 7.4vw) / 1.15 var(--rn-script), cursive;
   color: #8a1520;
 }
 
@@ -1587,7 +1592,7 @@
 .thanksText {
   position: relative;
   z-index: 4;
-  padding: 0 18% 56px;
+  padding: 0 14% 56px;
 }
 
 .thanksTitle {

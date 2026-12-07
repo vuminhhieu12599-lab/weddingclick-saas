@@ -63,12 +63,12 @@ export function Plaque({ people, ceremony, ceremonyDate, guestDisplayName }: Pla
         {COPY.opening.attendPrefix} {ceremony.title.toLocaleLowerCase("vi")} {COPY.opening.attendSuffix}
       </p>
       <p className={styles.plaqueNames}>
-        {nameOf(people.primary)}
+        <span className={styles.name}>{nameOf(people.primary)}</span>
         <span className={styles.amp} aria-hidden="true">
           &amp;
         </span>
         <span className={styles.srOnly}> {COPY.a11y.and} </span>
-        {nameOf(people.secondary)}
+        <span className={styles.name}>{nameOf(people.secondary)}</span>
       </p>
       <span className={styles.plaqueRule} aria-hidden="true" />
       <p className={styles.plaqueDate}>
