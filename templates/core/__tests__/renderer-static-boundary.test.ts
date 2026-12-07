@@ -4313,6 +4313,7 @@ const RN1_RENDERER_TREE = [
   `${RN1}/copy.ts`,
   `${RN1}/fonts.ts`,
   `${RN1}/interactive/album-viewer.tsx`,
+  `${RN1}/interactive/auto-scroll.tsx`,
   `${RN1}/interactive/countdown.tsx`,
   `${RN1}/interactive/gift.tsx`,
   `${RN1}/interactive/music-control.tsx`,

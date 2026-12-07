@@ -3,6 +3,7 @@ import { useReducer, useRef, type ReactNode, type TransitionEvent } from "react"
 import { REM_NHUNG_V1_COPY } from "../copy";
 import styles from "../rem-nhung-v1.module.css";
 import { ValanceHem } from "../sections/decor";
+import { AutoScroll } from "./auto-scroll";
 import { activateOpening, INITIAL_OPENING_PHASE, openingReducer, type OpeningPhase } from "./opening-state";
 
 const COPY = REM_NHUNG_V1_COPY.opening;
@@ -36,7 +37,8 @@ interface OpeningStageProps {
  * the first screen; one tap lifts the card and gathers the curtains to the
  * sides (pure CSS transitions, finished by the left curtain's own
  * `transitionend`). The gathered curtains stay as the stage frame and scroll
- * away with the first screen. Until the guest opens it, the rest of the
+ * away with the first screen; the page then drifts down by itself until the
+ * guest scrolls (AutoScroll). Until the guest opens it, the rest of the
  * invitation is not mounted, so the page cannot scroll past the curtain.
  */
 export function OpeningStage({ cover, plaque, music, onOpen, children }: OpeningStageProps) {
@@ -69,6 +71,7 @@ export function OpeningStage({ cover, plaque, music, onOpen, children }: Opening
   return (
     <main className={styles.column} data-opening={PHASE_ATTRIBUTE[phase]}>
       {music}
+      <AutoScroll active={phase !== "CLOSED"} />
       <section ref={heroRef} className={styles.hero} aria-label={REM_NHUNG_V1_COPY.cover.heading}>
         {cover}
         <div className={styles.stage} data-island="opening">
