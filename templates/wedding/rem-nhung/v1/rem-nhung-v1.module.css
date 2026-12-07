@@ -137,6 +137,12 @@
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
 }
 
+/* The heading takes focus programmatically when the curtain opens (for screen
+   readers); it is not a control, so no focus ring is drawn on it. */
+.coverNames:focus {
+  outline: none;
+}
+
 .coverNames > span {
   display: block;
 }
@@ -1244,7 +1250,12 @@
 .giftSpark:nth-of-type(3) { animation-delay: 1.6s; }
 
 .giftDialog {
+  /* The app's CSS reset zeroes every margin; a modal dialog needs margin:auto to sit centred. */
+  position: fixed;
+  inset: 0;
+  margin: auto;
   width: min(92vw, 340px);
+  height: fit-content;
   max-height: 92svh;
   padding: 0;
   border: 0;
@@ -1284,8 +1295,16 @@
   cursor: pointer;
 }
 
-.giftClose:focus { outline: none; }
-.giftClose:focus-visible { outline: 2px solid var(--rn-gold); }
+.giftClose {
+  border-radius: 50%;
+}
+
+/* iOS Safari treats the dialog's automatic first focus as "visible" and drew a
+   square ring around ×; the button is self-evident, so no ring is drawn. */
+.giftClose:focus,
+.giftClose:focus-visible {
+  outline: none;
+}
 
 .giftEyebrow {
   margin: 0;
