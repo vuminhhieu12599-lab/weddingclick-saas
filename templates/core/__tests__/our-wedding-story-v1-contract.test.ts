@@ -67,6 +67,8 @@ describe("OWS-01 Our Wedding Story v1 renderer manifest", () => {
       "wedding.hong-an.v2",
       // Khăn Voan v1 is appended eleventh.
       "wedding.khan-voan.v1",
+      // Rèm Nhung v1 is appended twelfth.
+      "wedding.rem-nhung.v1",
     ]);
     expect(PRODUCTION_COMPATIBILITY_REGISTRY.lookupManifest(OWS_KEY)).toStrictEqual(OUR_WEDDING_STORY_V1_MANIFEST);
     expect(PRODUCTION_COMPATIBILITY_REGISTRY.lookupManifest(OWS_KEY)).not.toBe(OUR_WEDDING_STORY_V1_MANIFEST);

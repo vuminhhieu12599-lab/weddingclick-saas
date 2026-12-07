@@ -41,8 +41,8 @@ describe("Hồng Ân v2 catalog seed migration 0058", () => {
     const names = readdirSync(MIGRATIONS).sort();
     expect(names.at(-1)).toBe(HEAD_MIGRATION);
     // 0059 (the Khăn Voan v1 catalog seed) now follows it.
-    expect(names.at(-3)).toBe(M0058);
-    expect(names.at(-4)).toBe(M0057);
+    expect(names.at(-4)).toBe(M0058);
+    expect(names.at(-5)).toBe(M0057);
     expect(names.filter((name) => name.includes("_0058_"))).toStrictEqual([M0058]);
     expect(sql).toContain("AUTHORING ONLY — not applied.");
   });

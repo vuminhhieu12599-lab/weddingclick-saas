@@ -63,6 +63,8 @@ const ALLOWED_IMPORTS: Readonly<Record<(typeof RF06A_FILES)[number], readonly st
     "templates/wedding/hong-an/v2/manifest",
     // Khăn Voan v1: the eleventh explicit production manifest.
     "templates/wedding/khan-voan/v1/manifest",
+    // Rèm Nhung v1: the twelfth explicit production manifest.
+    "templates/wedding/rem-nhung/v1/manifest",
     "templates/core/renderer-manifest",
   ],
   "templates/wedding/elegant-editorial/v1/manifest.ts": ["templates/core/renderer-manifest"],
@@ -150,6 +152,8 @@ const RS01_LAZY_ROOTS = [
   "templates/wedding/hong-an/v2/hong-an-v2",
   // Khăn Voan v1: the eleventh production renderer root.
   "templates/wedding/khan-voan/v1/khan-voan-v1",
+  // Rèm Nhung v1: the twelfth production renderer root.
+  "templates/wedding/rem-nhung/v1/rem-nhung-v1",
 ] as const;
 
 /** Resolves a relative specifier from `file` to a repository-relative module path. */
@@ -270,7 +274,7 @@ describe("RF-06A files", () => {
     const code = stripComments(readRepoFile("templates/core/production-renderer-manifests.ts"));
     // VH-01: still one explicit, ordered literal list, now with the second manifest; RM-02: and the third; OWS-01: and the fourth.
     expect(code).toMatch(
-      /validateProductionRendererManifests\(\[\s*ELEGANT_EDITORIAL_V1_MANIFEST,\s*VIETNAMESE_HERITAGE_V1_MANIFEST,\s*ROMANTIC_MINIMAL_V1_MANIFEST,\s*OUR_WEDDING_STORY_V1_MANIFEST,\s*VIETNAMESE_HERITAGE_V2_MANIFEST,\s*OUR_WEDDING_STORY_V2_MANIFEST,\s*SE_DUYEN_V1_MANIFEST,\s*SE_DUYEN_V2_MANIFEST,\s*HONG_AN_V1_MANIFEST,\s*HONG_AN_V2_MANIFEST,\s*KHAN_VOAN_V1_MANIFEST,\s*\]\)/,
+      /validateProductionRendererManifests\(\[\s*ELEGANT_EDITORIAL_V1_MANIFEST,\s*VIETNAMESE_HERITAGE_V1_MANIFEST,\s*ROMANTIC_MINIMAL_V1_MANIFEST,\s*OUR_WEDDING_STORY_V1_MANIFEST,\s*VIETNAMESE_HERITAGE_V2_MANIFEST,\s*OUR_WEDDING_STORY_V2_MANIFEST,\s*SE_DUYEN_V1_MANIFEST,\s*SE_DUYEN_V2_MANIFEST,\s*HONG_AN_V1_MANIFEST,\s*HONG_AN_V2_MANIFEST,\s*KHAN_VOAN_V1_MANIFEST,\s*REM_NHUNG_V1_MANIFEST,\s*\]\)/,
     );
     expect(/["'`]wedding\.[\w-]+\.v\d+/.test(code)).toBe(false);
   });
@@ -389,6 +393,7 @@ describe("templates/** production tree (P39)", () => {
         ...HA1_FILES,
         ...HA2_FILES,
         ...KV1_FILES,
+        ...RN1_FILES,
       ].sort(),
     );
   });
@@ -701,13 +706,14 @@ describe("RF-06B template files", () => {
           ...HA1_TSX_FILES,
           HA2_CSS_FILE,
           ...KV1_RENDERER_TREE.filter((file) => /\.(tsx|css)$/.test(file)),
+          ...RN1_RENDERER_TREE.filter((file) => /\.(tsx|css)$/.test(file)),
           ...HA2_TSX_FILES,
         ],
         file,
       ).toContain(file);
     }
     expect(sources.filter((source) => source.endsWith(".css")).sort()).toStrictEqual(
-      [RF06B_CSS_FILE, VH01_CSS_FILE, RM02_CSS_FILE, OWS01_CSS_FILE, VH2_CSS_FILE, OWS2_CSS_FILE, SD1_CSS_FILE, SD2_CSS_FILE, HA1_CSS_FILE, HA2_CSS_FILE, `${KV1}/khan-voan-v1.module.css`].sort(),
+      [RF06B_CSS_FILE, VH01_CSS_FILE, RM02_CSS_FILE, OWS01_CSS_FILE, VH2_CSS_FILE, OWS2_CSS_FILE, SD1_CSS_FILE, SD2_CSS_FILE, HA1_CSS_FILE, HA2_CSS_FILE, `${KV1}/khan-voan-v1.module.css`, `${RN1}/rem-nhung-v1.module.css`].sort(),
     );
   });
 
@@ -1441,13 +1447,13 @@ describe("RS-01 renderer-key lazy loading", () => {
 
   it("the binding module owns exactly one literal import() per production renderer root, nothing else", () => {
     const { specifiers, total } = dynamicImportsOf(readRepoFile(BINDINGS_MODULE));
-    expect(total).toBe(11);
+    expect(total).toBe(12);
     expect(specifiers.map((specifier) => resolveSpecifier(BINDINGS_MODULE, specifier))).toStrictEqual([...RS01_LAZY_ROOTS]);
     const code = codeOf(BINDINGS_MODULE);
     // No template literal, concatenation, variable or discovery in a specifier.
     expect(code).not.toMatch(/import\(\s*[^"'\s]|import\(`|import\([^)]*\+|readdir|glob|require\(/);
     // next/dynamic with no options: SSR on, no `loading` (no Suspense boundary, no placeholder content).
-    expect(code.match(/\bdynamic\(\(\) =>/g)).toHaveLength(11);
+    expect(code.match(/\bdynamic\(\(\) =>/g)).toHaveLength(12);
     expect(code).not.toMatch(/ssr:|loading:|suspense/i);
     // Each lazy root binds its own export only.
     expect(code).toMatch(/import\("\.\.\/wedding\/elegant-editorial\/v1\/elegant-editorial-v1"\)\.then\(\(module\) => module\.ElegantEditorialV1\)/);
@@ -1461,6 +1467,7 @@ describe("RS-01 renderer-key lazy loading", () => {
     expect(code).toMatch(/import\("\.\.\/wedding\/hong-an\/v1\/hong-an-v1"\)\.then\(\(module\) => module\.HongAnV1\)/);
     expect(code).toMatch(/import\("\.\.\/wedding\/hong-an\/v2\/hong-an-v2"\)\.then\(\(module\) => module\.HongAnV2\)/);
     expect(code).toMatch(/import\("\.\.\/wedding\/khan-voan\/v1\/khan-voan-v1"\)\.then\(\(module\) => module\.KhanVoanV1\)/);
+    expect(code).toMatch(/import\("\.\.\/wedding\/rem-nhung\/v1\/rem-nhung-v1"\)\.then\(\(module\) => module\.RemNhungV1\)/);
     expect(code).not.toMatch(/\bcatch\b|\.catch\(/);
   });
 
@@ -1479,6 +1486,7 @@ describe("RS-01 renderer-key lazy loading", () => {
       "templates/wedding/khan-voan/v1/manifest.ts",
       "templates/wedding/our-wedding-story/v1/manifest.ts",
       "templates/wedding/our-wedding-story/v2/manifest.ts",
+      "templates/wedding/rem-nhung/v1/manifest.ts",
       "templates/wedding/romantic-minimal/v1/manifest.ts",
       "templates/wedding/se-duyen/v1/manifest.ts",
       "templates/wedding/se-duyen/v2/manifest.ts",
@@ -4289,5 +4297,78 @@ describe("Khăn Voan v1 files", () => {
       expect(/\/renderers\/|\/showroom\/|prototypes/.test(code), file).toBe(false);
     }
     expect(/url\("\//.test(readRepoFile(`${KV1}/khan-voan-v1.module.css`))).toBe(false);
+  });
+});
+
+// ===========================================================================
+// Rèm Nhung v1 (`wedding.rem-nhung.v1`, 2026-12-07, lean process).
+// Registered twelfth. Every decoration is inline vector/CSS, so there is no
+// asset directory. The universal templates/** rules above apply to it; the
+// rules below pin its tree, its data-only manifest and its single lazy loader.
+// ===========================================================================
+
+const RN1 = "templates/wedding/rem-nhung/v1";
+const RN1_RENDERER_TREE = [
+  `${RN1}/PROVENANCE.md`,
+  `${RN1}/copy.ts`,
+  `${RN1}/fonts.ts`,
+  `${RN1}/interactive/album-viewer.tsx`,
+  `${RN1}/interactive/auto-scroll.tsx`,
+  `${RN1}/interactive/countdown.tsx`,
+  `${RN1}/interactive/gift.tsx`,
+  `${RN1}/interactive/music-control.tsx`,
+  `${RN1}/interactive/opening-stage.tsx`,
+  `${RN1}/interactive/opening-state.ts`,
+  `${RN1}/interactive/rsvp.tsx`,
+  `${RN1}/interactive/section-reveal.tsx`,
+  `${RN1}/interactive/vow-stage.tsx`,
+  `${RN1}/manifest.ts`,
+  `${RN1}/rem-nhung-v1.module.css`,
+  `${RN1}/rem-nhung-v1.tsx`,
+  `${RN1}/sections/album.tsx`,
+  `${RN1}/sections/ceremony.tsx`,
+  `${RN1}/sections/cover.tsx`,
+  `${RN1}/sections/decor.tsx`,
+  `${RN1}/sections/families.tsx`,
+  `${RN1}/sections/media-image.tsx`,
+  `${RN1}/sections/names.ts`,
+  `${RN1}/sections/thanks.tsx`,
+  `${RN1}/sections/vow.tsx`,
+] as const;
+const RN1_EDITOR_FILE = "templates/editor/wedding/rem-nhung-v1.ts";
+const RN1_FILES = [...RN1_RENDERER_TREE, RN1_EDITOR_FILE];
+
+describe("Rèm Nhung v1 files", () => {
+  const productionSources = () =>
+    [...listSources(TEMPLATES_ROOT), ...nonTestSources("app"), ...nonTestSources("lib")].filter((file) => /\.(ts|tsx)$/.test(file));
+
+  it("the tree holds exactly the listed files", () => {
+    expect(listSources(join(TEMPLATES_ROOT, "wedding", "rem-nhung")).sort()).toStrictEqual([...RN1_RENDERER_TREE].sort());
+  });
+
+  it("the manifest is data only and imports its type only", () => {
+    expect(importsOf(readRepoFile(`${RN1}/manifest.ts`))).toStrictEqual([{ specifier: "../../../core/renderer-manifest", typeOnly: true }]);
+    expect(/["']use (client|server)["']|\bReact\b|next\/|\.css["']/.test(codeOf(`${RN1}/manifest.ts`))).toBe(false);
+  });
+
+  it("the renderer key literal appears only in its two manifests, the binding table, the person-bound slot exception and the custom share line", () => {
+    const withLiteral = productionSources().filter((file) => /["'`]wedding\.rem-nhung\.v1["'`]/.test(codeOf(file)));
+    expect(withLiteral.sort()).toStrictEqual(
+      [`${RN1}/manifest.ts`, RN1_EDITOR_FILE, BINDINGS_MODULE, "templates/core/editor-manifest.ts", "lib/server/public-invitation/public-invitation-metadata.ts"].sort(),
+    );
+  });
+
+  it("only the binding module loads the root, lazily; only fonts touch next/font; no file names an external asset", () => {
+    const lazyLoaders = productionSources().filter((file) =>
+      dynamicImportsOf(readRepoFile(file)).specifiers.some((specifier) => resolveSpecifier(file, specifier) === `${RN1}/rem-nhung-v1`),
+    );
+    expect(lazyLoaders).toStrictEqual([BINDINGS_MODULE]);
+    for (const file of RN1_RENDERER_TREE.filter((name) => /\.(ts|tsx)$/.test(name))) {
+      const code = codeOf(file);
+      expect(/next\/font/.test(code), file).toBe(file === `${RN1}/fonts.ts`);
+      expect(/["']use (client|server)["']/.test(code), file).toBe(false);
+      expect(/\/renderers\/|\/showroom\/|prototypes/.test(code), file).toBe(false);
+    }
+    expect(/url\("\//.test(readRepoFile(`${RN1}/rem-nhung-v1.module.css`))).toBe(false);
   });
 });

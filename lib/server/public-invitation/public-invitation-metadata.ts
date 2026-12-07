@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { deriveEventDateTimePresentationV1 } from "../../invitation-rendering/event-date-time-presentation";
 import type { InvitationViewModel } from "../../invitation-rendering/invitation-view-model-types";
 import type { SignedSocialShareCover } from "./public-social-share-types";
 
@@ -28,6 +29,43 @@ export const PUBLIC_INVITATION_GENERIC_TITLE = "Thiệp cưới — WeddingClick
 /** Short stable generic description (no canonical description field exists in the Snapshot). */
 export const PUBLIC_INVITATION_DESCRIPTION = "Trân trọng kính mời bạn đến chung vui cùng chúng tôi.";
 
+/**
+ * Rèm Nhung v1 writes its own share line (Product Owner, 2026-12-07): rite,
+ * couple and day, all from the PUBLISHED canonical ceremony. Every other
+ * template keeps the generic description, unchanged.
+ */
+const CUSTOM_SHARE_RENDERER_KEY = "wedding.rem-nhung.v1";
+
+export function hasCustomShareMetadata(viewModel: InvitationViewModel): boolean {
+  return viewModel.template.rendererKey === CUSTOM_SHARE_RENDERER_KEY;
+}
+
+export function publicInvitationDescription(viewModel: InvitationViewModel): string {
+  if (!hasCustomShareMetadata(viewModel)) return PUBLIC_INVITATION_DESCRIPTION;
+  const when = deriveEventDateTimePresentationV1(viewModel.ceremony);
+  const couple = `${viewModel.people.primary.name} & ${viewModel.people.secondary.name}`;
+  return `Trân trọng kính mời bạn tới dự ${viewModel.ceremony.title} của ${couple} · ${when.time} ${when.weekday}, ${when.day}/${when.month}/${when.year}`;
+}
+
+/** Task 033B1 fixed metadata for personalized URLs (every template but the custom-share one). */
+export const PERSONALIZED_INVITATION_METADATA: Metadata = Object.freeze({
+  title: PUBLIC_INVITATION_GENERIC_TITLE,
+  robots: { ...PUBLIC_INVITATION_ROBOTS },
+  referrer: "no-referrer",
+});
+
+/**
+ * Personalized URLs (Product Owner, 2026-12-07): only for the custom-share
+ * template, the link preview shows the same slug-level card as /i/[slug]
+ * (couple, rite, day, social cover). It is built from the slug's public
+ * publication only — never the token, never the guest — and keeps
+ * `noindex` and `no-referrer`. Everything else stays the fixed metadata.
+ */
+export function buildPersonalizedInvitationMetadata(viewModel: InvitationViewModel | null, cover: SignedSocialShareCover | null): Metadata {
+  if (viewModel === null || !hasCustomShareMetadata(viewModel)) return { ...PERSONALIZED_INVITATION_METADATA };
+  return { ...buildPublicInvitationMetadata(viewModel, cover), referrer: "no-referrer" };
+}
+
 export function buildPublicInvitationMetadata(
   viewModel: InvitationViewModel | null,
   cover: SignedSocialShareCover | null,
@@ -47,15 +85,16 @@ export function buildPublicInvitationMetadata(
           alt: cover.altText ?? title,
         };
 
+  const description = publicInvitationDescription(viewModel);
   return {
     title,
-    description: PUBLIC_INVITATION_DESCRIPTION,
+    description,
     robots: { ...PUBLIC_INVITATION_ROBOTS },
     openGraph: {
       type: "website",
       locale: "vi_VN",
       title,
-      description: PUBLIC_INVITATION_DESCRIPTION,
+      description,
       ...(image !== null ? { images: [image] } : {}),
     },
   };
